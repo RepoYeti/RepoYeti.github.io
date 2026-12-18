@@ -170,6 +170,8 @@
     .body { min-width: 0; }
     .body > h3:first-child { margin-top: 0; }
     .prose { color: var(--muted-fg); font-size: 16.5px; max-width: 62ch; }
+    .founder-quote { margin: 16px 0 0; padding: 14px 18px; background: var(--card); border-left: 3px solid var(--green); border-radius: var(--radius); color: var(--fg-2); font-size: 15.5px; max-width: 62ch; }
+    .founder-quote footer { margin-top: 6px; font-size: 13.5px; color: var(--muted-fg); }
 
     /* rules */
     .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -383,7 +385,7 @@
         "keywords": "git client for phone, mobile git, remote git manager, self-hosted git dashboard, GitHub Desktop alternative, Cloudflare Artifacts, MCP server",
         "sameAs": [
           "https://github.com/LunarWerxs/RepoYeti",
-          "https://lunarwerx.com/discord/repoyeti"
+          "https://lunarwerx.com/"
         ],
         "author": { "@id": "https://lunarwerx.com/#org" },
         "publisher": { "@id": "https://lunarwerx.com/#org" }
@@ -394,7 +396,7 @@
         "name": "LunarWerx Studios",
         "url": "https://lunarwerx.com/",
         "logo": "https://lunarwerx.com/logowhite.webp",
-        "sameAs": ["https://github.com/LunarWerxs"]
+        "sameAs": ["https://lunarwerx.com/", "https://github.com/LunarWerxs"]
       },
       {
         "@type": "ItemList",
@@ -694,7 +696,7 @@
           <p class="dl-platforms"><a data-tile="win" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download><svg width="13" height="13" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>Windows</a> <a data-tile="mac" data-dl="macos-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-arm64.tar.gz" download><svg width="13" height="13" fill="currentColor" aria-hidden="true"><use href="#os-apple"/></svg>macOS</a> <a data-tile="linux" data-dl="linux-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-x64.tar.gz" download><svg width="13" height="13" fill="currentColor" aria-hidden="true"><use href="#os-linux"/></svg>Linux</a></p>
           <div class="fineprint"><span class="dot"></span> Runs on your machine. Nothing is uploaded to us.</div>
         </div>
-        <div class="phone-wrap" aria-hidden="true">
+        <div class="phone-wrap">
           <div class="phone">
             <div class="phone-screen">
               <!-- The actual app, recorded against the demo workspace by
@@ -715,7 +717,9 @@
       <div class="wrap sec-grid">
         <div class="rail"><p class="kicker">Why it exists</p><h2>Your build went red. You're at dinner.</h2></div>
         <div class="body">
-          <p class="prose">For when something needs a git command and you are nowhere near your desk.</p>
+          <p class="prose">For when something needs a git command and you are away from your desk. RepoYeti runs a local daemon on your computer, watches every repository folder you choose, and serves a fast mobile dashboard without cloning anything to your phone.</p>
+          <div class="prose muted" style="margin-top:10px;font-size:14.5px">By Michael Griswold · <a href="https://lunarwerx.com/" target="_blank" rel="noopener">LunarWerx</a></div>
+          <blockquote class="founder-quote">"We built RepoYeti so you can inspect diffs, commit, and push from your phone without ever copying your repositories or keys off your own machine."<footer>- Michael Griswold, LunarWerx</footer></blockquote>
         </div>
       </div>
     </section>
@@ -813,7 +817,7 @@
       <div class="wrap sec-grid">
         <div class="rail"><p class="kicker">No lock-in</p><h2>It's still just git.</h2></div>
         <div class="body">
-          <p class="prose">Under the hood it is <span class="mono">simple-git</span> on the repos already on your disk. Delete RepoYeti and nothing changed.</p>
+          <p class="prose">Under the hood it runs <span class="mono">simple-git</span> on your disk. Delete RepoYeti and nothing changed.</p>
         </div>
       </div>
     </section>
