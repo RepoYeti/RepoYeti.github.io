@@ -11,6 +11,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="favicon.svg" />
   <link rel="canonical" href="https://repoyeti.com/" />
+  <link rel="alternate" type="text/plain" title="LLM Context" href="/llms.txt" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RepoYeti" />
@@ -380,6 +381,7 @@
           "Cloudflare Artifacts remotes push, pull, fetch and clone with a short-lived token minted for each repo"
         ],
         "keywords": "git client for phone, mobile git, remote git manager, self-hosted git dashboard, GitHub Desktop alternative, Cloudflare Artifacts, MCP server",
+        "sameAs": ["https://github.com/LunarWerxs/RepoYeti"],
         "author": { "@id": "https://lunarwerx.com/#org" },
         "publisher": { "@id": "https://lunarwerx.com/#org" }
       },
@@ -522,7 +524,22 @@
         "@id": "https://repoyeti.com/#site",
         "name": "RepoYeti",
         "url": "https://repoyeti.com/",
+        "inLanguage": "en-US",
         "publisher": { "@id": "https://lunarwerx.com/#org" }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://repoyeti.com/#webpage",
+        "url": "https://repoyeti.com/",
+        "name": "RepoYeti: run git from your phone",
+        "description": "Run git from your phone: a self-hosted daemon and mobile dashboard for every repo on your computer. Fetch, commit, push and read diffs from Android, iPhone or a browser.",
+        "inLanguage": "en-US",
+        "isPartOf": { "@id": "https://repoyeti.com/#site" },
+        "mainEntity": { "@id": "https://repoyeti.com/#app" },
+        "speakable": {
+          "@type": "SpeakableSpecification",
+          "cssSelector": ["h1", ".hero p", "#faq"]
+        }
       },
       {
         "@type": "BreadcrumbList",
