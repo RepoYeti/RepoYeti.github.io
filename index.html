@@ -12,6 +12,7 @@
   <link rel="apple-touch-icon" href="favicon.svg" />
   <link rel="canonical" href="https://repoyeti.com/" />
   <link rel="alternate" type="text/plain" title="LLM Context" href="/llms.txt" />
+  <link rel="alternate" type="text/markdown" title="RepoYeti in Markdown" href="https://repoyeti.com/index.md" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RepoYeti" />
@@ -33,8 +34,7 @@
        (same md5 as the package's inter-latin-wght-normal.woff2 and its latin-ext sibling).
        The stylesheet link that used to fetch them was render-blocking: nothing painted until
        fonts.googleapis.com answered, and on a network where that host is blackholed the page
-       stayed blank until the socket timed out. "No bundler" was never the obstacle — a static
-       page can vendor the files and point @font-face at a relative path.
+       page can vendor the files and point @font-face at a relative path. "No bundler" was never the obstacle: a static
        `wght` is a variable axis, so one file covers 100..900 and there is no per-weight URL. */
     @font-face {
       font-family: 'Inter';
@@ -53,7 +53,7 @@
       unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
     }
 
-    /* Palette mirrors the RepoYeti app — LunarWerx "reka-mira" dark tokens + git-graph green accent. */
+    /* Palette mirrors the RepoYeti app: LunarWerx "reka-mira" dark tokens + git-graph green accent. */
     :root {
       --bg:        oklch(0.145 0 0);
       --surface:   oklch(0.185 0 0);
@@ -163,7 +163,7 @@
     .pill.clean  { color: var(--green); background: var(--green-soft); border-color: rgba(61,220,132,.22); }
     .pill.dirty  { color: var(--amber); background: rgba(227,179,65,.12); border-color: rgba(227,179,65,.24); }
 
-    /* Section shell — editorial two-column: heading rail (left) + content (right). */
+    /* Section shell - editorial two-column: heading rail (left) + content (right). */
     section { padding: 60px 0; border-top: 1px solid var(--border); }
     .sec-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 50px; align-items: start; }
     .rail h2 { font-size: clamp(23px, 2.7vw, 30px); }
@@ -186,7 +186,7 @@
     .card p { color: var(--muted-fg); font-size: 14px; margin: 0; }
     .card .gi { color: var(--green); font-family: var(--mono); }
 
-    /* FAQ — collapsed. Eight answers open at once was 41% of the page's words and read as a
+    /* FAQ - collapsed. Eight answers open at once was 41% of the page's words and read as a
        wall; a summary row per question keeps the coverage (and the FAQPage rich result) while
        the page stays short. */
     .faq-list { display: grid; gap: 9px; }
@@ -213,7 +213,7 @@
     .wontdo .x { width: 18px; height: 18px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--red); background: var(--red-soft); border: 1px solid rgba(242,114,109,.28); font-size: 10px; font-weight: 700; }
 
     /* real app screenshots (phone-framed) */
-    /* Phone frame for the phone captures — same thin-bezel treatment as the hero mock. */
+    /* Phone frame for the phone captures - same thin-bezel treatment as the hero mock. */
     .shot { width: 300px; max-width: 100%; margin: 0 auto; border-radius: 44px; background: linear-gradient(180deg, #2a2a2e, #131315); padding: 5px; box-shadow: 0 40px 80px -34px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.06); }
     .shot img { width: 100%; display: block; border-radius: 39px; }
 
@@ -365,6 +365,7 @@
           }
         ],
         "url": "https://repoyeti.com/",
+        "dateModified": "2026-12-19",
         "image": "https://repoyeti.com/og.png",
         "softwareHelp": {
           "@type": "CreativeWork",
@@ -529,6 +530,7 @@
         "@id": "https://repoyeti.com/#site",
         "name": "RepoYeti",
         "url": "https://repoyeti.com/",
+        "dateModified": "2026-12-19",
         "inLanguage": "en-US",
         "publisher": { "@id": "https://lunarwerx.com/#org" }
       },
@@ -536,6 +538,7 @@
         "@type": "WebPage",
         "@id": "https://repoyeti.com/#webpage",
         "url": "https://repoyeti.com/",
+        "dateModified": "2026-12-19",
         "name": "RepoYeti: run git from your phone",
         "description": "Run git from your phone: a self-hosted daemon and mobile dashboard for every repo on your computer. Fetch, commit, push and read diffs from Android, iPhone or a browser.",
         "inLanguage": "en-US",
@@ -719,7 +722,7 @@
         <div class="body">
           <p class="prose">For when something needs a git command and you are away from your desk. RepoYeti runs a local daemon on your computer, watches every repository folder you choose, and serves a fast mobile dashboard without cloning anything to your phone.</p>
           <div class="prose muted" style="margin-top:10px;font-size:14.5px">By Michael Griswold · <a href="https://lunarwerx.com/" target="_blank" rel="noopener">LunarWerx</a></div>
-          <blockquote class="founder-quote">"We built RepoYeti so you can inspect diffs, commit, and push from your phone without ever copying your repositories or keys off your own machine."<footer>- Michael Griswold, LunarWerx</footer></blockquote>
+          <blockquote class="founder-quote studio-note">"We built RepoYeti so you can inspect diffs, commit, and push from your phone without ever copying your repositories or keys off your own machine."<footer>- Michael Griswold, LunarWerx</footer></blockquote>
         </div>
       </div>
     </section>
@@ -988,7 +991,7 @@
           GitHub
         </a>
         <div class="copyright">© 2026 RepoYeti · repoyeti.com</div>
-        <div class="copyright">Last updated: 2026-10-05 · <span class="js-app-version">v1.4.0</span></div>
+        <div class="copyright">Last updated: <time datetime="2026-12-19">2026-12-19</time> · <span class="js-app-version">v1.4.0</span></div>
       </div>
     </div>
   </footer>

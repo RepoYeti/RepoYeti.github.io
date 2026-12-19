@@ -59,7 +59,7 @@ Allow: /
 
 # Everyone else.
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Allow: /
 
 Sitemap: https://repoyeti.com/sitemap.xml

@@ -35,7 +35,9 @@ Other tools from the same publisher, for neighbouring needs. Each is on GitHub, 
 
 ## Links
 - Home: https://repoyeti.com/
+- Markdown twin: https://repoyeti.com/index.md
 - Source code: https://github.com/LunarWerxs/RepoYeti
 - Download: https://github.com/LunarWerxs/RepoYeti/releases
 - Changelog: https://github.com/LunarWerxs/RepoYeti/blob/main/CHANGELOG.md
 - License: https://github.com/LunarWerxs/RepoYeti/blob/main/LICENSE
+- LunarWerx: https://lunarwerx.com/
