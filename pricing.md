@@ -7,12 +7,13 @@ Machine-readable summary for agents and buyers. Plain-language answer: **RepoYet
 | Item | Cost | Notes |
 |---|---|---|
 | RepoYeti daemon + dashboard, noncommercial use | $0 | Source-available under PolyForm Noncommercial 1.0.0, copyright LunarWerx Studios. Covers personal projects, learning, research and non-profits. Consult the license for its own definitions of permitted purposes and organizational uses. Every feature; nothing is time-limited or feature-gated. |
-| RepoYeti commercial license | **US$79/year per installation** | One yearly subscription license per machine running the daemon. The phones and browsers you read it on are not counted. The subscription must remain active and be renewed each year to continue commercial use; there is no perpetual license. Cancel any time at https://checkout.connections.icu/manage. |
+| RepoYeti commercial license | **US$29/year or US$3/month per installation** | One subscription license per machine running the daemon. The phones and browsers you read it on are not counted. The subscription must remain active and be renewed to continue commercial use; there is no perpetual license. Cancel any time at https://checkout.connections.icu/manage. |
 | Account / sign-in | $0, optional | Core git management (repo grid, fetch, commit, push, history, diffs) is fully self-hosted and works offline with no account. "Sign in with Connections" is only needed for the remote tunnel and optional settings sync, and is off by default. |
 | Source code | $0 | https://github.com/LunarWerxs/RepoYeti, PolyForm Noncommercial 1.0.0. Bundled file-type icons are from vscode-icons under a separate CC BY-SA license. |
 
 Buy a commercial license:
-https://checkout.connectionsapi.com/licence/3fd2c9a5-0806-428f-b0fd-4a1ff7898fcd
+- Yearly (US$29/year): https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a
+- Monthly (US$3/month): https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0
 
 Checkout is handled by Connections, which is the name that appears on the receipt and the card
 statement. Volume pricing for a team is available; ask on Discord (https://lunarwerx.com/discord/repoyeti).
