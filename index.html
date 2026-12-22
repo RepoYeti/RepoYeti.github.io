@@ -6,7 +6,7 @@
   <title>RepoYeti: run git from your phone</title>
   <meta name="description" content="Run git from your phone: a self-hosted daemon and mobile dashboard for every repo on your computer. Fetch, commit, push and read diffs from Android, iPhone or a browser." />
   <meta name="keywords" content="git client for phone, mobile git client, remote git manager, self-hosted git dashboard, GitHub Desktop alternative, git on Android, git on iPhone, Cloudflare Artifacts git, Monaco diff viewer, AI commit messages, MCP git server, LunarWerx" />
-  <meta name="theme-color" content="#131d2e" />
+  <meta name="theme-color" content="#071530" />
   <meta name="color-scheme" content="dark" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="favicon.svg" />
@@ -35,39 +35,50 @@
       font-family: 'Figtree'; font-style: normal; font-display: swap; font-weight: 300 900;
       src: url(fonts/figtree-latin-wght-normal.woff2) format('woff2');
     }
-    /* Two grounds, taken from the yeti: night (the navy he stands in) and snow. Green is the
-       app's own button green and is only ever something to press, or a line that was added. */
+    /* One night on one mountain, top to bottom: night sky, moonlit snow, the cabin, the rope, the
+       closed pass, then dawn. Green is the app's own button green: something to press, or "pushed". */
     :root {
-      --night: #131d2e; --night-2: #1c2a40; --night-line: #33455f;
-      --snow: #f2f6fa; --white: #fff; --drift: #dfe9f2; --line: #c9d6e2;
-      --ink: #142033; --ink-2: #45566c; --pale: #b9c9da; --ice: #8db4d8;
-      --green: #3ddc84; --green-ink: #0a6b39; --red: #ff8f8a;
+      --sky: #071530; --night: #0f1b38; --pass: #08122b; --cabin: #1e100e; --dusk: #456a9f; --dawn: #2c3f7d;
+      --snow: #f1f7fe; --moon: #d5e7fa; --shade: #a9c7e8; --ink: #101d38; --ink-2: #38496a; --pale: #bcd0ea;
+      --green: #3ddc84; --amber: #ffc24d; --rope: #2a66fb;
       --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--night); color: var(--ink); font: 400 18px/1.55 'Figtree', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--sky); color: var(--ink); font: 400 18px/1.55 'Figtree', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     img, video { display: block; max-width: 100%; height: auto; }
     h1, h2, h3, p, ul, ol, blockquote, figure { margin: 0; padding: 0; }
     ul, ol { list-style: none; }
     a { color: inherit; text-underline-offset: 3px; }
     code, .mono { font-family: var(--mono); font-size: .9em; }
     :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 6px; }
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
-    .snow { background: var(--snow); }
-    .night { background: var(--night); color: var(--white); }
-    section { padding: 112px 0; position: relative; }
-    h1, h2 { font-weight: 800; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
-    h2 { font-size: clamp(34px, 4.2vw, 54px); }
-    .big { font-size: clamp(42px, 6.6vw, 88px); line-height: .98; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; position: relative; }
+    section { position: relative; padding: 112px 0; }
+    .dark { color: #fff; }
+    h1, h2 { font-weight: 800; letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
+    h2 { font-size: clamp(38px, 5vw, 68px); }
     h3 { font-weight: 750; letter-spacing: -.015em; line-height: 1.2; font-size: 26px; }
-    .say { font-size: 20px; color: var(--ink-2); max-width: 58ch; }
-    .night .say { color: var(--pale); }
-    figcaption, .cap { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
-    .night figcaption { color: var(--pale); }
+    .say { font-size: 20px; line-height: 1.5; color: var(--ink-2); max-width: 46ch; margin-top: 20px; }
+    .dark .say { color: var(--pale); }
+    .cap { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+    .dark .cap { color: var(--pale); }
+    /* a drift: the snow line that ends one section and starts the next */
+    .drift { position: absolute; left: 0; width: 100%; height: clamp(40px, 6vw, 96px); bottom: -1px; z-index: 3; pointer-events: none; }
+
+    /* falling snow: two tiled layers that only ever slide, and only while on screen */
+    .fall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .fall i { position: absolute; inset: -480px 0 0; background: 0 0 / 480px 480px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' fill='%23fff'%3E%3Ccircle cx='40' cy='60' r='2'/%3E%3Ccircle cx='150' cy='22' r='1.4'/%3E%3Ccircle cx='262' cy='96' r='2.4'/%3E%3Ccircle cx='390' cy='48' r='1.6'/%3E%3Ccircle cx='448' cy='150' r='2'/%3E%3Ccircle cx='96' cy='190' r='1.5'/%3E%3Ccircle cx='206' cy='236' r='1.9'/%3E%3Ccircle cx='330' cy='214' r='1.3'/%3E%3Ccircle cx='30' cy='320' r='2.2'/%3E%3Ccircle cx='140' cy='372' r='1.4'/%3E%3Ccircle cx='286' cy='346' r='2'/%3E%3Ccircle cx='412' cy='300' r='1.6'/%3E%3Ccircle cx='228' cy='452' r='1.5'/%3E%3Ccircle cx='372' cy='434' r='2.3'/%3E%3C/svg%3E"); opacity: .75; }
+    .fall i + i { background-size: 820px 820px; inset: -820px 0 0; opacity: .9; }
+    @media (prefers-reduced-motion: no-preference) {
+      .fall i { animation: fall 19s linear infinite paused; }
+      .fall i + i { animation: fall2 17s linear infinite paused; }
+      .on .fall i { animation-play-state: running; }
+      @keyframes fall { to { transform: translate3d(0, 480px, 0); } }
+      @keyframes fall2 { to { transform: translate3d(0, 820px, 0); } }
+    }
 
     /* header */
-    .nav { position: sticky; top: 0; z-index: 20; background: var(--night); color: var(--white); border-bottom: 1px solid var(--night-2); }
+    .nav { position: sticky; top: 0; z-index: 20; background: var(--sky); color: #fff; }
     .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 20px; }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand .name { font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
@@ -75,199 +86,260 @@
     .nav-right { gap: 12px; }
     .nav-links { gap: 26px; margin-right: 14px; font-size: 16px; font-weight: 550; }
     .nav-links a { color: var(--pale); text-decoration: none; padding: 8px 0; }
-    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover { color: #fff; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 26px; border-radius: 14px; font-weight: 700; font-size: 18px; text-decoration: none; border: 2px solid transparent; transition: transform .15s, background-color .15s, border-color .15s; }
     .btn:active { transform: translateY(1px); }
     .btn-primary { background: var(--green); color: #06301a; }
     .btn-primary:hover { background: #63e79e; }
-    .btn-ghost { border-color: var(--night-line); color: var(--white); }
-    .btn-ghost:hover { border-color: var(--ice); }
-    .snow .btn-line { border-color: var(--ink); }
-    .snow .btn-line:hover { background: var(--ink); color: var(--white); }
+    .btn-ghost { border-color: #5d7cab; color: #fff; }
+    .btn-ghost:hover { border-color: #fff; }
     .nav .btn { min-height: 44px; padding: 0 18px; font-size: 16px; border-radius: 11px; }
-    .nav .btn-icon { width: 44px; padding: 0; }
+    .nav .btn-icon { width: 44px; padding: 0; border-color: #2d4570; }
 
-    /* hero: a night slope with the phone planted in it */
-    .hero { padding: 0; overflow: hidden; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 40px; min-height: 780px; position: relative; z-index: 2; }
-    .hero-copy { padding: 104px 0 190px; }
-    h1 { font-size: clamp(50px, 7.1vw, 100px); line-height: .94; letter-spacing: -.045em; }
-    .lede { margin-top: 28px; font-size: 22px; line-height: 1.45; color: var(--pale); max-width: 30em; }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
-    .dl-platforms { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; font-size: 16px; color: var(--pale); }
+    /* hero: the mountain is one picture; the yeti, his snowball and the flag stand on its slope */
+    .hero { padding: 0; background: var(--sky); overflow: hidden; height: max(812px, 54vw); }
+    .stage { position: absolute; left: 50%; bottom: 0; width: max(100%, 1290px); aspect-ratio: 3 / 2; transform: translateX(-50%); --yw: 12%; }
+    .stage > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .moon { position: absolute; left: 48.5%; top: 21%; width: 6.6%; aspect-ratio: 1; border-radius: 50%; background: #f0f5fd; box-shadow: 0 0 60px 12px rgba(190,214,248,.3); }
+    .stage .pusher { position: absolute; left: 0; top: 0; width: var(--yw); transform-origin: 35% 98%; z-index: 2; }
+    .pusher img { width: 100%; }
+    .pusher img + img { position: absolute; inset: 0; opacity: 0; }
+    .pusher.b img { opacity: 0; } .pusher.b img + img { opacity: 1; }
+    .ball { position: absolute; left: 0; top: 0; width: calc(var(--yw) * .7); aspect-ratio: 1; z-index: 1; }
+    .ball svg { display: block; width: 100%; height: 100%; }
+    .flag { position: absolute; left: 62.63%; bottom: 67.4%; width: 5.3%; z-index: 0; overflow: visible; }
+    .flag g { transform: translateY(26px); fill: #7f9cc7; transition: transform .7s cubic-bezier(.2,.8,.3,1), fill .5s; }
+    .stage.pushed .flag g { transform: none; fill: var(--green); }
+    .tag { position: absolute; left: 0; top: 0; z-index: 4; white-space: nowrap; padding: 7px 12px; border-radius: 10px; background: #061126; color: #fff; font: 600 14px/1.2 var(--mono); box-shadow: 0 0 0 1px #3c5785; }
+    .pushed .tag { background: var(--green); color: #06301a; box-shadow: none; }
+    .where { position: absolute; left: 19.6%; top: 76.6%; z-index: 1; color: #fff; font-size: 15px; font-weight: 600; }
+    .where::before { content: ''; display: inline-block; width: 18px; height: 2px; background: var(--amber); vertical-align: middle; margin-right: 8px; }
+    .hero > .wrap { z-index: 5; }
+    .hero-copy { position: relative; padding-top: 40px; width: min(620px, 52%); }
+    h1 { font-size: clamp(50px, 5.8vw, 100px); line-height: .94; letter-spacing: -.045em; max-width: 6.4em; }
+    .lede { margin-top: 22px; font-size: 19px; line-height: 1.45; color: #d3e2f5; max-width: 24.5em; }
+    .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 26px; }
+    .dl-platforms { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 14px; font-size: 16px; color: var(--pale); }
     .dl-platforms a { display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; text-decoration: none; }
-    .dl-platforms a:hover, .dl-platforms .is-you { color: var(--white); text-decoration: underline; }
-    .fineprint { margin-top: 10px; font-size: 16px; color: var(--pale); }
-    .hero-show { position: relative; padding-top: 46px; }
-    .phone { width: 350px; border-radius: 46px; padding: 11px; background: #05080d; box-shadow: 0 0 0 2px #4c6180, 0 40px 70px -30px rgba(0,0,0,.8); }
-    .phone > * { width: 100%; border-radius: 36px; }
-    .hero .phone { position: relative; z-index: 1; margin-left: auto; }
-    .hero .phone video { aspect-ratio: 360 / 760; background: #0a0a0a; }
-    .yeti { position: absolute; z-index: 2; width: 224px; bottom: 34px; left: -78px; }
-    .slope { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 190px; z-index: 1; }
-    .slope.front { z-index: 3; height: 74px; }
-    .hero-note { position: relative; z-index: 4; background: var(--snow); padding-top: 14px; }
+    .dl-platforms span { padding: 4px 0; }
+    .dl-platforms a:hover, .dl-platforms .is-you { color: #fff; text-decoration: underline; }
+    .shows { position: absolute !important; inset: 0 0 auto; max-width: max(1240px, 84vw) !important; }
+    .hero .fall { left: 40%; }
+    .hero-show { position: absolute; right: 28px; top: 40px; }
+    .phone { width: clamp(334px, 20.5vw, 460px); border-radius: 44px; padding: 10px; background: #03060d; box-shadow: 0 0 0 2px #50699a, 0 40px 80px -20px rgba(2,8,24,.9); }
+    .phone video { width: 100%; border-radius: 34px; aspect-ratio: 360 / 760; background: #0a0a0a; }
+    .hero .drift { height: 12.5%; z-index: 6; }
+    .hero-note { position: absolute; z-index: 7; right: 0; left: 0; bottom: 12px; }
     .hero-note .wrap { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
-    .playbtn { font: 700 15px/1 'Figtree', sans-serif; color: var(--ink); background: var(--white); border: 2px solid var(--line); border-radius: 10px; min-height: 44px; padding: 0 16px; cursor: pointer; }
+    .playbtn { font: 700 15px/1 'Figtree', sans-serif; color: var(--ink); background: #fff; border: 2px solid #9db9da; border-radius: 10px; min-height: 40px; padding: 0 14px; cursor: pointer; }
     .playbtn:hover { border-color: var(--ink); }
-    .flakes { position: absolute; top: 0; bottom: 0; left: 54%; right: 0; }
-    .flakes i { position: absolute; top: -12px; width: 7px; height: 7px; border-radius: 50%; background: #dce9f5; opacity: .65; transform: translateY(var(--y)); }
+
+    /* the fix: four phones standing in the snow, one trail past them */
+    #scenario { background: linear-gradient(#d5e7fa, #b7d1ef 55%, #7ea3d2); padding: 84px 0 0; overflow: hidden; }
+    #scenario .say { color: #2a3b5c; }
+    .trail { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 30px; margin-top: 52px; }
+    .trail li { position: relative; display: flex; flex-direction: column; }
+    .trail h3 { font-size: 28px; letter-spacing: -.025em; }
+    .trail h3 b { display: inline-block; margin-right: 10px; color: #2f63a8; font-weight: 850; }
+    .trail p { margin: 6px 0 26px; font-size: 17px; line-height: 1.4; color: #2a3b5c; }
+    .stuck { position: relative; margin-top: auto; height: 432px; overflow: hidden; padding: 0 8px; }
+    .stuck > div { border-radius: 36px 36px 0 0; padding: 8px 8px 0; background: #03060d; box-shadow: 0 0 0 2px #50699a; height: 100%; }
+    .stuck img { width: 100%; border-radius: 28px 28px 0 0; }
+    .mound { position: absolute; left: -15px; width: calc(100% + 30px); bottom: 0; height: 78px; }
+    .prints { display: block; width: 100%; height: 74px; margin-top: 6px; }
+    .home { display: grid; grid-template-columns: 300px 1fr 400px; gap: 48px; align-items: end; position: relative; margin-top: 10px; padding-bottom: 60px; }
+    .home > img { width: 290px; position: relative; z-index: 4; margin-bottom: -14px; }
+    .home > div { align-self: center; padding-bottom: 34px; }
+    .home h3 { font-size: clamp(40px, 5vw, 66px); font-weight: 800; letter-spacing: -.035em; line-height: 1; color: var(--ink); }
+    .home p { margin-top: 14px; font-size: 20px; color: #1c2c4d; }
+    .home .toast { align-self: center; border-radius: 20px; box-shadow: 0 0 0 8px #03060d, 0 30px 60px -20px rgba(9,23,58,.7); margin-bottom: 34px; }
+
+    /* the cabin: the picture's monitor is a hole, and the real app shows through it */
+    #dashboard { background: var(--cabin); color: #fff; padding: 72px 0 0; }
+    #dashboard .head { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px 64px; align-items: end; }
+    #dashboard .say { color: #e6cfc0; margin: 0; }
+    .room { position: relative; margin: 26px auto 0; overflow: hidden; aspect-ratio: 1536 / 868; max-width: 1720px; }
+    .room .app { position: absolute; left: 32.4%; top: 12.3%; width: 60.3%; max-width: none; }
+    .room .art { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
+    .room::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 82%, var(--night) 99%), linear-gradient(90deg, var(--cabin), transparent 5%, transparent 95%, var(--cabin)); }
+    .closer { display: none; }
+
+    /* the rope: main, all the way down into the graph */
+    #graph { background: linear-gradient(var(--night), #16284f 70%, var(--pass)); padding: 0 0 120px; }
+    .climb { position: relative; padding-left: 212px; }
+    .climb h2 { padding: 116px 0 0 84px; }
+    .climb .say { margin: 18px 0 0 84px; padding-bottom: 96px; }
+    .rope { position: absolute; width: 4px; background: var(--rope); left: calc(212px + (100% - 212px) * .0222 - 2px); top: -40px; height: 100%; z-index: 0; }
+    .climber { position: absolute; z-index: 2; width: 206px; bottom: 28px; right: calc(100% - 212px - (100% - 212px) * .0222 - 20px); }
+    .climb .top { position: relative; }
+    .climb .top, .climb .card { margin-left: -212px; padding-left: 212px; }
+    .climb .card { position: relative; z-index: 1; }
+    .climb .card img { width: 100%; border-radius: 16px; box-shadow: 0 0 0 1px #35507f, 0 50px 90px -40px #000; }
+    .climb .cap { margin-top: 16px; }
     @media (prefers-reduced-motion: no-preference) {
-      .flakes.on i { animation: fall var(--d) linear infinite; animation-delay: var(--w); }
-      @keyframes fall { from { transform: translate(0, -20px); } to { transform: translate(var(--x), 860px); } }
+      .climber { animation: climb 3.6s ease-in-out infinite paused; } .on .climber { animation-play-state: running; }
+      @keyframes climb { 50% { transform: translateY(-22px); } }
     }
 
-    /* the fix, step by step */
-    #scenario { padding-top: 96px; }
-    .steps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; margin-top: 60px; }
-    .step { background: var(--drift); border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; padding: 38px 38px 0; }
-    .step.n { grid-column: span 5; } .step.w { grid-column: span 7; }
-    .done h3 { text-wrap: balance; }
-    .step h3 { font-size: 32px; letter-spacing: -.025em; }
-    .step h3 b { display: inline-block; min-width: 1.15em; color: #4d7ba6; font-weight: 800; }
-    .step p { margin-top: 10px; font-size: 18px; color: var(--ink-2); max-width: 44ch; }
-    .step .pic { margin: 34px auto 0; }
-    .step .shot { border-radius: 26px 26px 0 0; box-shadow: 0 0 0 9px #05080d, 0 24px 50px -18px rgba(20,32,51,.5); }
-    .step .pic { margin-top: auto; padding-top: 38px; }
-    .step.w .shot { border-radius: 18px 18px 0 0; }
-    .step.w .shot img { border-radius: inherit; width: 560px; }
-    .step.n .shot img { border-radius: inherit; width: 350px; }
-    .done { grid-column: 1 / -1; background: var(--night); color: var(--white); border-radius: 30px; display: grid; grid-template-columns: 1fr 440px; gap: 40px; align-items: center; padding: 0 56px; overflow: hidden; }
-    .done h3 { font-size: clamp(38px, 4.6vw, 62px); letter-spacing: -.035em; line-height: 1; }
-    .done p { margin-top: 16px; font-size: 20px; color: var(--pale); max-width: 34ch; }
-    .done .crop { height: 380px; overflow: hidden; display: flex; align-items: flex-end; }
-    .done .crop img { width: 440px; margin-bottom: 40px; border-radius: 0 0 40px 40px; box-shadow: 0 0 0 9px #05080d, 0 0 0 11px #4c6180; }
+    /* the closed pass */
+    #safety { background: #b2cbe9; padding: 0; overflow: hidden; }
+    .pass { background: var(--pass) url(shots/scene-pass.webp) center bottom / max(100%, 1300px) auto no-repeat; padding: 60px 0 96px; position: relative; }
+    .pass::before { content: ''; position: absolute; inset: 0 0 auto; height: 300px; background: linear-gradient(var(--pass) 10%, rgba(8,18,43,0)); }
+    #safety .head { text-align: center; max-width: 900px; margin: 0 auto; }
+    #safety .say { margin: 20px auto 0; font-size: 24px; }
+    .barrier { display: grid; grid-template-columns: repeat(3, 1fr) 1fr; gap: 26px; align-items: end; max-width: 1060px; margin: 64px auto 0; position: relative; }
+    .sign { text-align: center; position: relative; padding-bottom: 104px; }
+    .sign::after { content: ''; position: absolute; left: calc(50% - 7px); bottom: 0; width: 14px; height: 110px; background: linear-gradient(90deg, #6d4630, #8d5e40); z-index: 0; }
+    .sign > div { position: relative; z-index: 1; background: var(--amber); color: #1a1405; border-radius: 14px; padding: 22px 10px 20px; box-shadow: inset 0 0 0 5px var(--amber), inset 0 0 0 8px #1a1405; }
+    .sign:nth-child(1) > div { transform: rotate(-3deg); } .sign:nth-child(2) > div { transform: rotate(2deg); } .sign:nth-child(3) > div { transform: rotate(-1.5deg); }
+    .sign code { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.03em; line-height: 1.25; }
+    .sign span { display: block; font-size: 16px; font-weight: 650; margin-top: 6px; }
+    .barrier > img { width: 250px; max-width: none; justify-self: center; margin-bottom: -40px; position: relative; z-index: 2; }
+    .ground { position: relative; padding: 20px 0 160px; color: var(--ink); }
+    .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 72px; max-width: 1060px; margin: 0 auto; }
+    .rules li { font-size: 18px; line-height: 1.45; color: #22335a; }
+    .rules b { display: block; color: var(--ink); font-weight: 750; font-size: 22px; letter-spacing: -.015em; }
+    .laptop { max-width: 1060px; margin: 44px auto 0; font-size: 26px; font-weight: 750; letter-spacing: -.02em; }
 
-    /* the dashboard, wide */
-    #dashboard { padding-top: 24px; }
-    .head { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px 64px; align-items: end; }
-    .screen { margin-top: 48px; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px #05080d, 0 50px 90px -40px rgba(20,32,51,.65); background: #0a0a0a; }
-    .screen img { width: 100%; }
-    .cap { margin-top: 16px; }
-    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 56px; }
-    .facts h3 { font-size: 21px; } .facts p { margin-top: 6px; font-size: 17px; color: var(--ink-2); }
-    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 56px; align-items: center; margin-top: 52px; }
-    .pair .screen { margin: 0; }
-    .pair .phone { width: 330px; }
-    .screen.graph { aspect-ratio: 1504 / 1230; } .screen.graph img { width: 170.2%; max-width: none; margin-left: -35.1%; margin-top: -8%; }
+    /* smart commit */
+    #smart-commit { background: linear-gradient(#3c5f94, var(--dusk) 60%, #5b81b6); padding: 104px 0 150px; }
+    #smart-commit .say { color: #eaf2fc; }
+    .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px; align-items: end; }
+    .two > div > img { width: 500px; margin: 44px 0 -74px -20px; position: relative; z-index: 4; }
+    .two figure img { width: 100%; border-radius: 20px; box-shadow: 0 0 0 1px #243d66, 0 50px 90px -36px rgba(4,14,40,.9); }
+    .two .cap { margin-top: 16px; color: #eaf2fc; }
 
-    /* what it refuses */
-    #safety { overflow: hidden; }
-    .refuse { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px 80px; margin-top: 36px; align-items: start; }
-    #safety .say { margin-top: 28px; font-size: 24px; }
-    .cmds li { font: 600 clamp(24px, 3.1vw, 42px)/1.2 var(--mono); letter-spacing: -.04em; color: var(--white); padding: 20px 0; border-bottom: 1px solid var(--night-line); white-space: nowrap; }
-    .cmds s { position: relative; display: inline-block; text-decoration: none; }
-    .cmds s::after { content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 5px; border-radius: 3px; background: var(--red); transform: rotate(-4deg); }
-    .cmds small { display: block; font: 500 17px/1.4 'Figtree', sans-serif; letter-spacing: 0; color: var(--pale); margin-top: 6px; white-space: normal; }
-    .rules li { font-size: 20px; line-height: 1.45; color: var(--pale); padding: 20px 0; border-bottom: 1px solid var(--night-line); }
-    .rules b { display: block; color: var(--white); font-weight: 700; font-size: 23px; letter-spacing: -.015em; }
-    .laptop { margin-top: 56px; font-size: 24px; font-weight: 650; color: var(--white); }
-
-    /* smart commit + just git */
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
-    .two .say { margin-top: 18px; }
-    .two .shot { border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 9px #05080d, 0 30px 60px -24px rgba(20,32,51,.6); }
-    .two .shot img { width: 100%; }
-    .plain { margin-top: 88px; padding-top: 44px; border-top: 2px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 24px 80px; align-items: baseline; }
-
-    /* install */
-    #build { padding-top: 0; }
-    .install { background: var(--white); border: 2px solid var(--ink); border-radius: 30px; margin-top: 44px; display: grid; grid-template-columns: 1fr 1.35fr 1fr; }
-    .install > li { padding: 36px; }
-    .install > li + li { border-left: 2px solid var(--line); }
-    .install h3 b { color: #4d7ba6; margin-right: 6px; }
-    .install p { margin-top: 10px; font-size: 17px; color: var(--ink-2); }
-    .os-tile { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    /* compare + install, on the snow */
+    #compare { background: var(--snow); padding: 84px 0 104px; }
+    .cmp { width: 100%; border-collapse: collapse; margin-top: 44px; }
+    .cmp th { text-align: left; font-size: 16px; font-weight: 600; color: var(--ink-2); padding: 0 24px 12px 0; }
+    .cmp td { vertical-align: middle; padding: 22px 28px 22px 0; border-top: 2px solid #cbdcef; font-size: 19px; line-height: 1.45; color: var(--ink-2); }
+    .cmp td:first-child { width: 290px; } .cmp svg { display: block; width: 250px; height: 84px; }
+    .cmp td:nth-child(2) { width: 26%; font-weight: 750; font-size: 24px; line-height: 1.2; letter-spacing: -.015em; color: var(--ink); }
+    .cmp .us td { border-color: var(--ink); color: var(--ink); }
+    #build { background: linear-gradient(var(--snow), var(--moon)); padding: 0 0 190px; }
+    .install { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 24px; margin-top: 44px; }
+    .install > li { background: #fff; border-radius: 26px; padding: 34px 32px; box-shadow: 0 18px 40px -26px rgba(20,48,96,.55); }
+    .install h3 b { color: #2f63a8; margin-right: 8px; }
+    .install p { margin-top: 10px; font-size: 17px; line-height: 1.45; color: var(--ink-2); }
+    .os-tile { padding: 14px 0; border-bottom: 1px solid #d5e3f2; }
     .os-tile:last-of-type { border-bottom: 0; }
     .os-main { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; text-decoration: none; font-weight: 700; font-size: 19px; }
     .os-main svg { align-self: center; }
     .os-main:hover .os-n { text-decoration: underline; }
     .os-p { font-weight: 450; font-size: 16px; color: var(--ink-2); }
-    .is-you .os-n::after { content: ' (yours)'; font-weight: 500; color: var(--green-ink); }
+    .is-you .os-n::after { content: ' (yours)'; font-weight: 500; color: #0a6b39; }
     .os-alts { display: block; font-size: 15px; color: var(--ink-2); margin-top: 4px; } .os-alts a { margin-right: 10px; }
-    .cmdbox { background: var(--night); color: var(--white); border-radius: 14px; padding: 18px 20px; margin-top: 18px; font: 500 16px/1.5 var(--mono); }
-    .cmdbox span { display: block; font: 450 15px/1.4 'Figtree', sans-serif; color: var(--pale); margin-bottom: 14px; }
+    .cmdbox { background: var(--night); color: #fff; border-radius: 14px; padding: 20px 22px; margin-top: 18px; font: 500 17px/1.5 var(--mono); }
+    .cmdbox span { display: block; font: 450 15px/1.4 'Figtree', sans-serif; color: var(--pale); margin-bottom: 16px; }
     .cmdbox span:last-child { margin: 0; }
-    .peek { margin-top: 26px; height: 128px; overflow: hidden; border-radius: 18px 18px 0 0; box-shadow: 0 0 0 6px #05080d; }
+    .peek { margin-top: 24px; height: 122px; overflow: hidden; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 7px #03060d; }
     .install > li:last-child { overflow: hidden; padding-bottom: 0; }
-    .under { margin-top: 20px; font-size: 16px; color: var(--ink-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; }
+    .under { margin-top: 22px; font-size: 16px; color: var(--ink-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; }
 
-    /* compare, pricing, faq */
-    #compare { padding-top: 0; }
-    .cmp { width: 100%; border-collapse: collapse; margin-top: 40px; }
-    .cmp th { text-align: left; font-size: 16px; font-weight: 600; color: var(--ink-2); padding: 0 24px 12px 0; }
-    .cmp td { vertical-align: top; padding: 24px 24px 24px 0; border-top: 2px solid var(--line); font-size: 19px; color: var(--ink-2); }
-    .cmp td:first-child { width: 32%; font-weight: 750; font-size: 24px; letter-spacing: -.015em; color: var(--ink); }
-    .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 80px; margin-top: 56px; }
-    .prices strong { display: block; font-size: clamp(64px, 8vw, 112px); font-weight: 850; letter-spacing: -.05em; line-height: .95; }
+    /* before dawn: price, questions, then the sun */
+    #pricing { background: linear-gradient(#101c3e, #162550), #1a2b5a; padding: 96px 0 150px; }
+    .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 80px; margin-top: 52px; }
+    .prices strong { display: block; font-size: clamp(72px, 9vw, 128px); font-weight: 850; letter-spacing: -.05em; line-height: .95; }
     .prices strong small { font-size: .3em; letter-spacing: -.01em; font-weight: 700; margin-left: 6px; }
     .prices h3 { margin-top: 14px; } .prices p { margin-top: 8px; color: var(--pale); max-width: 42ch; }
-    .prices .hero-cta { margin-top: 22px; }
     .fine { margin-top: 44px; font-size: 17px; color: var(--pale); }
+    #faq { background: linear-gradient(#1f3166, var(--dawn)); padding: 90px 0 40px; }
     .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px 80px; align-items: start; }
-    .faq-item { border-top: 2px solid var(--line); } .faq-item:last-child { border-bottom: 2px solid var(--line); }
+    .faq-item { border-top: 1px solid #5a70ad; } .faq-item:last-child { border-bottom: 1px solid #5a70ad; }
     .faq-item summary { cursor: pointer; list-style: none; padding: 20px 44px 20px 0; position: relative; }
     .faq-item summary::-webkit-details-marker { display: none; }
-    .faq-item summary::after { content: '+'; position: absolute; right: 8px; top: 12px; font-size: 30px; line-height: 1.2; font-weight: 400; color: var(--ink-2); }
+    .faq-item summary::after { content: '+'; position: absolute; right: 8px; top: 12px; font-size: 30px; line-height: 1.2; font-weight: 400; color: var(--pale); }
     .faq-item[open] summary::after { content: '\2212'; }
     .faq-item h3 { font-size: 20px; }
-    .faq-item p { padding: 0 44px 24px 0; color: var(--ink-2); }
-    .founder { margin-top: 44px; font-size: 18px; color: var(--ink-2); }
+    .faq-item p { padding: 0 44px 24px 0; color: #dbe6f7; }
+    .founder { margin-top: 36px; font-size: 18px; color: #dbe6f7; }
     .founder footer { margin-top: 10px; font-size: 16px; }
+    .sunrise { padding: 0; background: var(--dawn); overflow: hidden; height: max(700px, 54vw); }
+    .sunrise > img { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: max(100%, 1050px); max-width: none; }
+    .sunrise::before { content: ''; position: absolute; inset: 0 0 auto; height: 45%; background: linear-gradient(var(--dawn), rgba(44,63,125,0)); z-index: 1; }
+    .sunrise .wrap { padding-top: max(40px, 4.5vw); z-index: 2; }
+    .sunrise h2 { font-size: clamp(50px, 6.6vw, 100px); letter-spacing: -.045em; line-height: .94; max-width: 7.5em; }
 
-    /* footer */
-    .foot { background: var(--night); color: var(--pale); padding: 64px 0 80px; font-size: 16px; }
+    .foot { background: #eff6fe; color: var(--ink-2); padding: 40px 0 80px; font-size: 16px; }
     .foot-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px 80px; }
-    .foot .brand { color: var(--white); } .foot-note { margin-top: 14px; max-width: 62ch; }
+    .foot .brand { color: var(--ink); } .foot-note { margin-top: 14px; max-width: 62ch; }
     .foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; align-content: start; }
     .foot-links a { padding: 4px 0; display: inline-flex; gap: 7px; align-items: center; } .foot-links div { flex-basis: 100%; }
 
-    @media (max-width: 1080px) {
-      .nav-links { display: none; }
-      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
-      .hero-copy { padding: 64px 0 0; } .flakes { display: none; }
-      .hero-show { width: 520px; max-width: 100%; margin: 0 auto; padding-bottom: 0; }
-      .yeti { left: 0; width: 190px; }
-      .steps { gap: 20px; } .step.n, .step.w { grid-column: 1 / -1; }
-      .head, .two, .plain, .refuse, .faq-grid, .foot-grid { grid-template-columns: 1fr; }
-      .two { gap: 44px; }
-      .facts { grid-template-columns: 1fr 1fr; }
-      .pair { grid-template-columns: 1fr; justify-items: center; }
-      .install { grid-template-columns: 1fr; } .install > li + li { border-left: 0; border-top: 2px solid var(--line); }
-      .done { grid-template-columns: 1fr; padding: 48px 36px 0; }
+    @media (max-width: 1240px) {
+      .home { grid-template-columns: 240px 1fr 320px; gap: 32px; } .home > img { width: 230px; }
+      .trail { gap: 0 18px; } .stuck { height: 380px; padding: 0 4px; }
+      .sign code { font-size: 18px; }
+      .two > div > img { width: 100%; margin-left: 0; }
+    }
+    @media (max-width: 1180px) { .stage { left: calc(50% - 50px); } }
+    @media (max-width: 1080px) { .nav-links { display: none; } .phone { width: 300px; } }
+    @media (max-width: 940px) {
+      .hero { height: auto; }
+      .hero-copy { width: auto; padding-top: 44px; z-index: 5; }
+      .stage { position: relative; left: 50%; width: max(100%, 560px); margin-top: -64px; --yw: 15%; }
+      .tag { font-size: 12px; padding: 5px 9px; } .moon { left: 26%; top: 34%; }
+      .where { font-size: 13px; left: 19.5%; top: 72%; } .phone { box-shadow: 0 0 0 2px #50699a, 0 24px 40px -24px rgba(2,8,24,.8); }
+      .hero > .shows { position: relative !important; inset: auto; max-width: none !important; background: #d5e7fa; padding: 0 0 26px; } .hero .fall { left: 0; }
+      .stage::before { content: ''; position: absolute; inset: 0 0 auto; height: 24%; background: linear-gradient(var(--sky), rgba(7,21,48,0)); z-index: 1; }
+      .hero-show { position: relative; right: auto; top: auto; display: flex; justify-content: center; margin-top: -34px; }
+      .hero > .drift { display: none; }
+      .hero-note { position: relative; bottom: auto; background: #d5e7fa; } .hero-note .wrap { justify-content: center; }
+      .trail { grid-template-columns: 1fr 1fr; gap: 44px 30px; }
+      .prints { display: none; }
+      .home { grid-template-columns: 200px 1fr; margin-top: 40px; } .home > img { width: 200px; } .home .toast { grid-column: 1 / -1; grid-row: 1; max-width: 400px; justify-self: center; }
+      #dashboard .head, .two, .faq-grid, .foot-grid { grid-template-columns: 1fr; }
+      .climb { padding-left: 0; }
+      .climb .top, .climb .card { margin-left: 0; padding-left: 0; }
+      .climb h2 { padding: 96px 200px 0 44px; } .climb .say { margin-left: 44px; padding: 0 180px 72px 0; }
+      .rope { left: calc(2.22% - 2px); }
+      .climber { right: 0; left: auto; width: 170px; }
+      .barrier { gap: 12px; } .sign code { font-size: 15px; } .barrier > img { width: 180px; }
+      .two { gap: 90px; } .two > div > img { width: 460px; margin-bottom: 0; } .two figure { order: -1; } #smart-commit { padding-bottom: 80px; } .two > div { display: contents; } .two .txt { order: -2; } .two > div > img { order: 1; margin: -40px auto 0; }
+      .install { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       body { font-size: 17px; }
       .wrap { padding: 0 20px; }
-      section { padding: 76px 0; }
       .nav-inner { height: 60px; } .nav .btn-icon { display: none; }
-      .hero-copy { padding-top: 44px; }
-      h1 { font-size: clamp(46px, 15.2vw, 64px); }
-      .lede { font-size: 19px; margin-top: 20px; } .say { font-size: 18px; }
-      .hero-cta .btn { width: 100%; }
-      .hero-show { padding-top: 40px; }
-      .hero .phone { width: min(310px, 86%); margin-right: 0; }
-      .yeti { width: 128px; left: -14px; bottom: 26px; }
-      .hero-note .wrap { justify-content: space-between; }
-      .steps { margin-top: 36px; }
-      .step { padding: 28px 22px 0; border-radius: 24px; } .step h3 { font-size: 27px; }
-      .step.w .shot img, .step.n .shot img { width: 100%; }
-      .step .pic { margin-left: 4px; margin-right: 4px; }
-      .step.w .shot, .step.n .shot { box-shadow: 0 0 0 7px #05080d; }
-      .done { padding: 38px 22px 0; border-radius: 24px; } .done .crop { height: 320px; } .done .crop img { width: calc(100% - 20px); margin: 0 10px 34px; border-radius: 0 0 30px 30px; }
-      #dashboard { padding-top: 0; }
-      .screen.scroll { overflow-x: auto; } .screen.scroll img { width: 760px; max-width: none; }
-      .screen { margin-top: 32px; border-radius: 12px; }
-      .facts { grid-template-columns: 1fr; gap: 22px; margin-top: 40px; }
-      .pair { margin-top: 36px; } .pair .phone { width: 100%; max-width: 330px; } .screen.graph { display: none; }
-      .refuse { margin-top: 36px; gap: 36px; }
-      .cmds li { font-size: clamp(22px, 7.2vw, 30px); }
-      .install { border-radius: 22px; } .install > li { padding: 26px 20px; }
+      h1 { font-size: clamp(44px, 14.4vw, 62px); }
+      .hero-copy { padding-top: 26px; } .lede { font-size: 18px; margin-top: 16px; } .say { font-size: 18px; }
+      .hero-cta { gap: 10px; margin-top: 20px; } .hero-copy .btn, .prices .btn, .sunrise .btn { width: 100%; }
+      .dl-platforms { gap: 0 16px; font-size: 15px; margin-top: 8px; }
+      .stage { width: 520px; left: calc(50% + 34px); margin-top: -70px; }
+      .phone { width: 274px; border-radius: 38px; } .phone video { border-radius: 29px; }
+      #scenario { padding-top: 60px; }
+      .trail { grid-template-columns: 1fr; gap: 48px; margin-top: 40px; } .trail p { margin-bottom: 20px; }
+      .stuck { height: 340px; padding: 0 20px; } .stuck > div { border-radius: 40px 40px 0 0; } .stuck img { border-radius: 32px 32px 0 0; }
+      .mound { height: 64px; left: -20px; width: calc(100% + 40px); }
+      .home { grid-template-columns: 1fr; gap: 0; padding-bottom: 40px; } .home > div { padding: 34px 0 20px; } .home .toast { width: calc(100% - 16px); margin: 0; } .home > img:first-child { width: 220px; justify-self: end; grid-row: 3; } .trail li:last-child .stuck { height: 440px; }
+      #dashboard { padding-top: 56px; }
+      .room { width: 100%; margin-top: 34px; aspect-ratio: 1536 / 900; }
+      .closer { display: block; overflow: hidden; margin: 0 20px; border-radius: 14px; box-shadow: 0 0 0 1px #5b3a2c; position: relative; z-index: 2; aspect-ratio: 1 / 1.02; } .closer img { height: 100%; width: auto; max-width: none; }
+      #dashboard { background: linear-gradient(var(--cabin) 85%, var(--night)); }
+      .room::after { background: linear-gradient(transparent 88%, var(--cabin)); }
+      #graph { padding-bottom: 80px; }
+      .climb h2 { padding: 342px 0 0 26px; } .climb .say { margin-left: 26px; padding: 0 0 40px; }
+      .climber { width: 158px; right: auto; left: -.5px; bottom: auto; top: 26px; }
+      .climber img { transform: scaleX(-1); }
+      .climb .card { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px #35507f; } .climb .card img { width: 660px; max-width: none; border-radius: 0; box-shadow: none; }
+      .rope { left: 12.7px; }
+      .pass { padding: 40px 0 70px; background-size: auto 760px; } #safety .say { font-size: 20px; }
+      .barrier { grid-template-columns: 1fr; gap: 0; margin-top: 40px; justify-items: center; }
+      .sign { padding-bottom: 26px; width: 270px; } .sign::after { height: 40px; } .sign:nth-child(3)::after { height: 70px; } .sign:nth-child(3) { padding-bottom: 60px; } .sign code { font-size: 20px; } .sign > div { padding: 16px 10px 14px; }
+      .barrier > img { width: 190px; margin: -10px 0 -30px; }
+      .ground { padding: 10px 0 100px; } .rules { grid-template-columns: 1fr; gap: 20px; } .laptop { font-size: 23px; margin-top: 32px; }
+      #smart-commit { padding: 72px 0 60px; } .two { gap: 32px; } .two > div > img { width: 100%; margin: 0; }
+      .two figure { overflow: hidden; border-radius: 16px; } 
+      #compare { padding: 60px 0 72px; } .cmp, .cmp tbody, .cmp tr, .cmp td { display: block; } .cmp tr:first-child { display: none; }
+      .cmp td, .cmp td:first-child, .cmp td:nth-child(2) { width: auto; padding: 0; border: 0; } .cmp td:nth-child(2) { padding: 12px 0 6px; } .cmp tr { border-top: 2px solid #cbdcef; padding: 22px 0; } .cmp .us { border-color: var(--ink); }
+      .install > li { padding: 26px 20px; border-radius: 22px; } .install > li:last-child { padding-bottom: 0; }
       .cmdbox { font-size: 15px; padding: 16px; overflow-wrap: anywhere; }
-      .cmp, .cmp tbody, .cmp tr, .cmp td { display: block; } .cmp tr:first-child { display: none; }
-      .cmp td { padding: 0 0 22px; border: 0; } .cmp td:first-child { width: auto; padding: 22px 0 6px; border-top: 2px solid var(--line); }
-      .prices { grid-template-columns: 1fr; gap: 48px; }
-      .plain { margin-top: 60px; }
+      #build { padding-bottom: 120px; }
+      #pricing { padding: 64px 0 110px; } .prices { grid-template-columns: 1fr; gap: 48px; }
+      #faq { padding-top: 60px; }
+      .sunrise { height: 640px; } .sunrise > img { left: auto; right: -120px; transform: none; width: 900px; } .sunrise .wrap { padding-top: 40px; }
     }
   </style>
   <!-- ARGUS Analytics Pixel (Connections, analytics.connectionsapi.com).
@@ -322,7 +394,7 @@
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS, Linux, Windows",
           "downloadUrl": "https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe",
-        "softwareVersion": "1.4.0",
+        "softwareVersion": "1.4.1",
         "offers": [
           {
             "@type": "Offer",
@@ -629,140 +701,164 @@
   </header>
 
   <main>
-    <!-- HERO -->
-    <section class="hero night">
-      <div class="flakes" aria-hidden="true"><i style="left:6%;--y:120px;--x:40px;--d:17s;--w:-3s"></i><i style="left:15%;--y:560px;--x:-30px;--d:21s;--w:-12s"></i><i style="left:27%;--y:70px;--x:26px;--d:15s;--w:-7s"></i><i style="left:38%;--y:610px;--x:50px;--d:23s;--w:-18s"></i><i style="left:47%;--y:210px;--x:-24px;--d:18s;--w:-1s"></i><i style="left:55%;--y:90px;--x:34px;--d:20s;--w:-9s"></i><i style="left:62%;--y:330px;--x:-40px;--d:16s;--w:-14s"></i><i style="left:89%;--y:60px;--x:22px;--d:19s;--w:-5s"></i><i style="left:95%;--y:280px;--x:-36px;--d:22s;--w:-16s"></i></div>
-      <svg class="slope" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true"><path fill="#c3d4e4" d="M0 120C240 60 420 150 700 120S1180 20 1440 84V190H0Z"/></svg>
-      <div class="wrap hero-grid">
+    <!-- HERO: the phone does the tapping, the yeti does the pushing -->
+    <section class="hero dark snowing">
+      <div class="wrap hero-copy-wrap">
         <div class="hero-copy">
           <h1>Push a hotfix from your phone.</h1>
-          <p class="lede">RepoYeti runs on your computer, finds your git repos and puts them on your phone. Read the diff, fix the line, commit and push from wherever you are.</p>
+          <p class="lede">RepoYeti runs on your computer and puts all your git repos on your phone. Read the diff, fix the line, commit and push from anywhere. Free for personal use.</p>
           <div class="hero-cta">
             <a class="btn btn-primary js-dl-primary" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download aria-label="Download RepoYeti for Windows">
               <svg class="js-dl-mark" width="19" height="19" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>
               <span class="js-dl-label">Download for Windows</span>
             </a>
-            <a class="btn btn-ghost" href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener">View source</a>
           </div>
-          <p class="dl-platforms"><a data-tile="win" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>Windows</a> <a data-tile="mac" data-dl="macos-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-arm64.tar.gz" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-apple"/></svg>macOS</a> <a data-tile="linux" data-dl="linux-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-x64.tar.gz" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-linux"/></svg>Linux</a></p>
-          <p class="fineprint">Free for personal use. Nothing is uploaded to us.</p>
+          <p class="dl-platforms"><a data-tile="win" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>Windows</a> <a data-tile="mac" data-dl="macos-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-arm64.tar.gz" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-apple"/></svg>macOS</a> <a data-tile="linux" data-dl="linux-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-x64.tar.gz" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-linux"/></svg>Linux</a> <a href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener">Source</a></p>
         </div>
+      </div>
+      <div class="stage" id="stage">
+        <img src="shots/scene-hero.webp" width="2048" height="1365" fetchpriority="high" alt="A yeti pushing a giant snowball from a lit cabin up a mountain at night" />
+        <div class="moon"></div>
+        <span class="where">Your computer</span>
+        <svg class="flag" viewBox="0 0 90 90" aria-hidden="true"><path d="M3 90V2" stroke="#e8f1fc" stroke-width="4" stroke-linecap="round"/><g><path d="M5 4H86L74 20 86 36H5Z"/><text x="14" y="26" font-family="ui-monospace,Consolas,monospace" font-size="19" font-weight="700" fill="#06162f">main</text></g></svg>
+        <div class="ball" aria-hidden="true" style="left:46.14%;top:48.17%"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#e4effb"/><path d="M22 28c8-10 20-15 32-14M70 82c-9 6-20 8-30 6M82 38c4 9 4 19 1 28" fill="none" stroke="#a9c4e4" stroke-width="5" stroke-linecap="round"/><path d="M36 44c6 5 13 6 20 3M28 66c4 3 9 4 13 3M62 62c4 0 8-2 10-5" fill="none" stroke="#bdd3ec" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <div class="pusher" aria-hidden="true" style="left:42.73%;top:54.66%;transform:rotate(-0.842rad)"><img src="shots/yeti-push.webp" width="460" height="422" alt="" /><img src="shots/yeti-push2.webp" width="460" height="422" alt="" /></div>
+        <span class="tag" aria-hidden="true" style="left:47.09%;top:43.88%">max → min</span>
+        <div class="fall" aria-hidden="true"><i></i><i></i></div>
+      </div>
+      <div class="wrap shows">
         <div class="hero-show">
           <div class="phone">
             <video id="demo" width="720" height="1520" poster="shots/phone-poster.webp" muted loop playsinline controls preload="metadata" aria-label="Screen recording of RepoYeti on a phone: opening the payments-api repo, changing max to min in refunds.ts, reading the diff, then Commit and Push">
               <source src="shots/hotfix.mp4" type="video/mp4" />
             </video>
           </div>
-          <img class="yeti" src="shots/yeti.webp" alt="" width="596" height="640" />
         </div>
       </div>
-      <svg class="slope front" viewBox="0 0 1440 74" preserveAspectRatio="none" aria-hidden="true"><path fill="#f2f6fa" d="M0 44C300 4 560 66 860 40S1260 14 1440 34V74H0Z"/></svg>
+      <svg class="drift" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#d5e7fa" d="M0 58C260 18 520 74 800 52S1230 16 1440 34V90H0Z"/></svg>
+      <div class="hero-note"><div class="wrap"><p class="cap" style="color:#2a3b5c">The real app, recorded. The repos are made up.</p><button class="playbtn" id="demo-btn" type="button" hidden>Pause</button></div></div>
     </section>
-    <div class="hero-note"><div class="wrap"><p class="cap">The real app, recorded. The repos are made up.</p><button class="playbtn" id="demo-btn" type="button" hidden>Pause</button></div></div>
 
     <!-- SCENARIO -->
-    <section id="scenario" class="snow">
+    <section id="scenario">
       <div class="wrap">
-        <h2 class="big">Your build went red. You're at dinner.</h2>
-        <ol class="steps">
-          <li class="step n">
-            <h3><b>1</b>Open the repo</h3>
-            <p>Every repo on your computer is here, with what has changed.</p>
-            <div class="pic"><div class="shot"><img src="shots/phone-repos.webp" width="720" height="1100" loading="lazy" alt="RepoYeti on a phone listing six repos: payments-api pinned on top, api-gateway two commits ahead with one changed file, web-dashboard five ahead" /></div></div>
-          </li>
-          <li class="step w">
-            <h3><b>2</b>Fix the line</h3>
-            <p>It said <code>max</code>. It should say <code>min</code>. Tap Edit, change it, save. The file changes on your computer.</p>
-            <div class="pic"><div class="shot"><img src="shots/phone-edit.webp" width="720" height="640" loading="lazy" alt="refunds.ts open for editing on the phone, line 9 now reads return Math.min(asked, left), with a green Save button" /></div></div>
-          </li>
-          <li class="step w">
-            <h3><b>3</b>Check the diff</h3>
-            <p>One line out, one line in.</p>
-            <div class="pic"><div class="shot"><img src="shots/phone-diff.webp" width="720" height="470" loading="lazy" alt="Diff of refunds.ts on the phone: Math.max on a red line, Math.min on a green line, five unchanged lines folded" /></div></div>
-          </li>
-          <li class="step n">
-            <h3><b>4</b>Commit &amp; Push</h3>
-            <p>Say what you did and send it.</p>
-            <div class="pic"><div class="shot"><img src="shots/phone-push.webp" width="720" height="712" loading="lazy" alt="Commit message fix(refunds): never refund more than is left, with the commit menu open on Commit and Push" /></div></div>
-          </li>
-          <li class="done">
-            <div><h3>Pushed. Back to dinner.</h3><p>No laptop, no SSH keys.</p></div>
-            <div class="crop"><img src="shots/phone-pushed.webp" width="720" height="1520" loading="lazy" alt="payments-api clean again, with the message Committed and pushed" /></div>
-          </li>
+        <h2>Your build went red. You're at dinner.</h2>
+        <ol class="trail">
+          <li><h3><b>1</b>Open the repo</h3><p>Every repo on your computer, with what has changed.</p>
+            <div class="stuck"><div><img src="shots/step-repos.webp" width="720" height="1200" loading="lazy" alt="RepoYeti on a phone listing six repos: payments-api pinned on top, api-gateway two commits ahead with one changed file, web-dashboard five ahead" /></div><svg class="mound" viewBox="0 0 300 78" preserveAspectRatio="none" aria-hidden="true"><path fill="#f1f7fe" d="M0 66C40 60 50 22 104 20S196 40 226 34s50 20 74 30V78H0Z"/><path fill="#cfe1f5" d="M0 78c60-14 100-20 150-16s100 2 150 16Z"/></svg></div></li>
+          <li><h3><b>2</b>Fix the line</h3><p>It said <code>max</code>. It should say <code>min</code>.</p>
+            <div class="stuck"><div><img src="shots/step-edit.webp" width="720" height="1200" loading="lazy" alt="refunds.ts open for editing on the phone, line 9 now reads return Math.min(asked, left), with a green Save button" /></div><svg class="mound" viewBox="0 0 300 78" preserveAspectRatio="none" aria-hidden="true"><path fill="#f1f7fe" d="M0 66C40 60 50 22 104 20S196 40 226 34s50 20 74 30V78H0Z"/><path fill="#cfe1f5" d="M0 78c60-14 100-20 150-16s100 2 150 16Z"/></svg></div></li>
+          <li><h3><b>3</b>Check the diff</h3><p>One line out, one line in.</p>
+            <div class="stuck"><div><img src="shots/step-diff.webp" width="720" height="1200" loading="lazy" alt="Diff of refunds.ts on the phone: Math.max on a red line, Math.min on a green line" /></div><svg class="mound" viewBox="0 0 300 78" preserveAspectRatio="none" aria-hidden="true"><path fill="#f1f7fe" d="M0 66C40 60 50 22 104 20S196 40 226 34s50 20 74 30V78H0Z"/><path fill="#cfe1f5" d="M0 78c60-14 100-20 150-16s100 2 150 16Z"/></svg></div></li>
+          <li><h3><b>4</b>Commit &amp; Push</h3><p>Your computer does the pushing.</p>
+            <div class="stuck"><div><img src="shots/step-push.webp" width="720" height="1200" loading="lazy" alt="Commit message fix(refunds): never refund more than is left, with the commit menu open on Commit and Push" /></div><svg class="mound" viewBox="0 0 300 78" preserveAspectRatio="none" aria-hidden="true"><path fill="#f1f7fe" d="M0 66C40 60 50 22 104 20S196 40 226 34s50 20 74 30V78H0Z"/><path fill="#cfe1f5" d="M0 78c60-14 100-20 150-16s100 2 150 16Z"/></svg></div></li>
         </ol>
+        <svg class="prints" viewBox="0 0 1184 74" fill="#5f86ba" aria-hidden="true"><ellipse cx="20" cy="30" rx="9" ry="5" transform="rotate(12 20 30)"/><ellipse cx="51" cy="49" rx="9" ry="5" transform="rotate(12 51 49)"/><ellipse cx="82" cy="35" rx="9" ry="5" transform="rotate(11 82 35)"/><ellipse cx="114" cy="54" rx="9" ry="5" transform="rotate(10 114 54)"/><ellipse cx="145" cy="40" rx="9" ry="5" transform="rotate(8 145 40)"/><ellipse cx="176" cy="58" rx="9" ry="5" transform="rotate(6 176 58)"/><ellipse cx="207" cy="43" rx="9" ry="5" transform="rotate(4 207 43)"/><ellipse cx="238" cy="60" rx="9" ry="5" transform="rotate(2 238 60)"/><ellipse cx="270" cy="44" rx="9" ry="5" transform="rotate(-0 270 44)"/><ellipse cx="301" cy="60" rx="9" ry="5" transform="rotate(-3 301 60)"/><ellipse cx="332" cy="43" rx="9" ry="5" transform="rotate(-5 332 43)"/><ellipse cx="363" cy="57" rx="9" ry="5" transform="rotate(-7 363 57)"/><ellipse cx="394" cy="39" rx="9" ry="5" transform="rotate(-9 394 39)"/><ellipse cx="426" cy="53" rx="9" ry="5" transform="rotate(-10 426 53)"/><ellipse cx="457" cy="35" rx="9" ry="5" transform="rotate(-11 457 35)"/><ellipse cx="488" cy="48" rx="9" ry="5" transform="rotate(-12 488 48)"/><ellipse cx="519" cy="29" rx="9" ry="5" transform="rotate(-12 519 29)"/><ellipse cx="550" cy="42" rx="9" ry="5" transform="rotate(-12 550 42)"/><ellipse cx="582" cy="24" rx="9" ry="5" transform="rotate(-11 582 24)"/><ellipse cx="613" cy="37" rx="9" ry="5" transform="rotate(-9 613 37)"/><ellipse cx="644" cy="19" rx="9" ry="5" transform="rotate(-8 644 19)"/><ellipse cx="675" cy="34" rx="9" ry="5" transform="rotate(-6 675 34)"/><ellipse cx="706" cy="17" rx="9" ry="5" transform="rotate(-4 706 17)"/><ellipse cx="738" cy="32" rx="9" ry="5" transform="rotate(-1 738 32)"/><ellipse cx="769" cy="16" rx="9" ry="5" transform="rotate(1 769 16)"/><ellipse cx="800" cy="33" rx="9" ry="5" transform="rotate(3 800 33)"/><ellipse cx="831" cy="18" rx="9" ry="5" transform="rotate(6 831 18)"/><ellipse cx="862" cy="35" rx="9" ry="5" transform="rotate(8 862 35)"/><ellipse cx="894" cy="21" rx="9" ry="5" transform="rotate(9 894 21)"/><ellipse cx="925" cy="39" rx="9" ry="5" transform="rotate(11 925 39)"/><ellipse cx="956" cy="26" rx="9" ry="5" transform="rotate(12 956 26)"/><ellipse cx="987" cy="45" rx="9" ry="5" transform="rotate(12 987 45)"/><ellipse cx="1018" cy="32" rx="9" ry="5" transform="rotate(12 1018 32)"/><ellipse cx="1050" cy="50" rx="9" ry="5" transform="rotate(11 1050 50)"/><ellipse cx="1081" cy="37" rx="9" ry="5" transform="rotate(10 1081 37)"/><ellipse cx="1112" cy="55" rx="9" ry="5" transform="rotate(9 1112 55)"/><ellipse cx="1143" cy="41" rx="9" ry="5" transform="rotate(7 1143 41)"/><ellipse cx="1174" cy="59" rx="9" ry="5" transform="rotate(5 1174 59)"/></svg>
+        <div class="home">
+          <img src="shots/yeti.webp" width="596" height="640" loading="lazy" alt="The RepoYeti yeti, waving" />
+          <div><h3>Pushed. Back to dinner.</h3><p>No laptop. No SSH keys on your phone.</p></div>
+          <img class="toast" src="shots/step-pushed.webp" width="720" height="280" loading="lazy" alt="The app's message: Committed and pushed" />
+        </div>
       </div>
+      <svg class="drift" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#f1f7fe" d="M0 40C220 6 420 4 640 30S1100 62 1440 22V74c-60 0-70 14-120 14s-70-16-130-16-90 20-150 20-80-22-150-22-100 16-170 16-100-14-170-14-90 18-160 18-90-20-150-20-80 12-120 12S40 74 0 74Z"/><path fill="#1e100e" d="M0 74c40 0 80 8 120 8s60-12 120-12 80 20 150 20 90-18 160-18 100 14 170 14 100-16 170-16 90 22 150 22 90-20 150-20 80 16 130 16 60-14 120-14V96H0Z"/></svg>
     </section>
 
     <!-- DASHBOARD + DIFF -->
-    <section id="dashboard" class="snow">
+    <section id="dashboard">
       <div class="wrap">
         <div class="head" id="diff">
           <h2>See your whole machine at once.</h2>
-          <p class="say">On a bigger screen: repos on one side, code on the other. It's the actual VS Code editor (Monaco), with diffs against HEAD.</p>
-        </div>
-        <figure><div class="screen scroll" tabindex="0" role="group" aria-label="Dashboard screenshot"><img src="shots/desk-diff.webp" width="2560" height="1480" loading="lazy" alt="RepoYeti in a desktop browser: six repos on the left with web-dashboard open, and the diff of exportCsv.ts on the right with added and removed lines" /></div></figure>
-        <div class="facts">
-          <div><h3>Fetch everything</h3><p>One tap checks every repo for what moved overnight.</p></div>
-          <div><h3>Live</h3><p>Commit in your terminal and watch it show up here.</p></div>
-          <div><h3>Pin and hide</h3><p>Keep the repos you use on top. Hide the rest.</p></div>
-          <div><h3>Right identity</h3><p>Work email on work repos, personal on the rest.</p></div>
+          <p class="say">Open it in a desktop browser: repos on one side, code on the other, in the actual VS Code editor (Monaco). Commit in your terminal and watch it show up here.</p>
         </div>
       </div>
+      <div class="room">
+        <img class="app" src="shots/desk-diff.webp" width="2560" height="1480" loading="lazy" alt="RepoYeti in a desktop browser: six repos on the left with web-dashboard open, and the diff of exportCsv.ts on the right with added and removed lines" />
+        <img class="art" src="shots/scene-cabin.webp" width="1536" height="1024" loading="lazy" alt="The yeti at a desk in his cabin, looking at the dashboard on a big monitor" />
+      </div>
+      <div class="closer"><img src="shots/desk-diff.webp" width="2560" height="1480" loading="lazy" alt="The same dashboard, closer: the list of repos with their status" /></div>
     </section>
 
     <!-- GIT GRAPH -->
-    <section id="graph" class="snow" style="padding-top:0">
+    <section id="graph" class="dark snowing">
       <div class="wrap">
-        <div class="head"><h2>The commit graph, like you get on desktop.</h2><p class="say">Branches get lanes, merges connect back up, uncommitted work sits on top. Your actual <span class="mono">git log</span>, drawn.</p></div>
-        <div class="pair">
-          <div class="screen graph"><img src="shots/desk-graph.webp" width="2560" height="1480" loading="lazy" alt="Commit graph of api-gateway in a browser: daily activity chart, then commits with a feature branch lane merging into main" /></div>
-          <div class="phone"><img src="shots/phone-graph.webp" width="720" height="1520" loading="lazy" alt="The same commit graph on a phone, with activity chart, branch lane and merge" /></div>
+        <div class="climb">
+          <div class="rope" aria-hidden="true"></div>
+          <div class="top">
+            <h2>The commit graph, like you get on desktop.</h2>
+            <p class="say">Branches get lanes, merges connect back up, uncommitted work sits on top. Your actual <span class="mono">git log</span>, drawn. On the phone too.</p>
+            <div class="climber" aria-hidden="true"><img src="shots/yeti-climb.webp" width="398" height="760" loading="lazy" alt="" /></div>
+          </div>
+          <div class="card"><img src="shots/graph.webp" width="1486" height="777" loading="lazy" alt="Commit graph of api-gateway in RepoYeti: main as a blue line, with the feature/circuit-breaker branch leaving it and merging back" /></div>
         </div>
       </div>
     </section>
 
     <!-- SAFETY -->
-    <section id="safety" class="night">
+    <section id="safety" class="dark snowing">
+      <div class="pass">
+      <div class="fall" aria-hidden="true"><i></i></div>
       <div class="wrap">
-        <h2 class="big">An app that can push git from your phone should scare you.</h2>
-        <p class="say">So the dangerous parts are absent.</p>
-        <div class="refuse">
-          <ul class="cmds">
-            <li><s>git push --force</s></li>
-            <li><s>git reset --hard</s></li>
-            <li><s>git rebase</s></li>
-          </ul>
+        <div class="head">
+          <h2>An app that can push git from your phone should scare you.</h2>
+          <p class="say">So the dangerous parts are absent.</p>
+        </div>
+        <div class="barrier">
+          <div class="sign"><div><code>git push --force</code><span>Not in the app</span></div></div>
+          <div class="sign"><div><code>git reset --hard</code><span>Not in the app</span></div></div>
+          <div class="sign"><div><code>git rebase</code><span>Not in the app</span></div></div>
+          <img src="shots/yeti-guard.webp" width="440" height="760" loading="lazy" alt="The yeti guarding a closed mountain pass, arms crossed" />
+        </div>
+      </div>
+      </div>
+      <div class="ground">
+        <div class="wrap">
           <ul class="rules">
             <li><b>Pull only fast-forwards.</b> If your branch has diverged, it stops and tells you instead of merging.</li>
-            <li><b>Commits use the right identity.</b> Nothing goes out under your personal email at 11pm.</li>
-            <li><b>Discarding a file shows the diff first.</b> Nothing disappears on you.</li>
-            <li><b>Your keys stay on your computer.</b></li>
+            <li><b>Commits use the right identity.</b> Work email on work repos, personal on the rest.</li>
+            <li><b>Discarding a file asks first.</b> It names the file and says it can't be undone.</li>
+            <li><b>Your keys stay on your computer.</b> The phone never holds them.</li>
           </ul>
+          <p class="laptop">For anything you can't take back, use your laptop.</p>
         </div>
-        <p class="laptop">For anything you can't take back, use your laptop.</p>
+        <svg class="drift" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#3c5f94" d="M0 66 140 40 300 64 470 22 640 60 790 38 960 70 1120 26 1280 56 1440 34V90H0Z"/></svg>
       </div>
     </section>
 
-    <!-- SMART COMMIT + JUST GIT -->
-    <section id="smart-commit" class="snow">
+    <!-- SMART COMMIT -->
+    <section id="smart-commit" class="dark">
       <div class="wrap">
         <div class="two">
           <div>
-            <h2>Let AI untangle a messy commit.</h2>
-            <p class="say">A dozen files, three unrelated things. Tap Auto and Smart Commit suggests clean splits.</p>
-            <p class="say">Bring your own key: Groq (free), OpenAI, Claude, Gemini, OpenRouter or DeepSeek. Your code only ever reaches the model you picked.</p>
+            <div class="txt">
+              <h2>Let AI untangle a messy commit.</h2>
+              <p class="say">Six files, three unrelated things. Tap Auto and Smart Commit suggests clean splits. You check them, then commit.</p>
+              <p class="say">Bring your own key: Groq (free), OpenAI, Claude, Gemini, OpenRouter or DeepSeek.</p>
+            </div>
+            <img src="shots/yeti-sort.webp" width="1000" height="641" loading="lazy" alt="The yeti sorting six snowballs into three neat stacks" />
           </div>
-          <div class="shot"><img src="shots/phone-commit.webp" width="720" height="530" loading="lazy" alt="The commit box on a phone, with a green Commit button beside the Auto button that runs Smart Commit" /></div>
+          <figure><img src="shots/smart-commit.webp" width="1344" height="1236" loading="lazy" alt="RepoYeti's Smart commit window: six changed files split into three commits, a refunds fix, a webhooks feature and a docs change, with a Commit all button" /></figure>
         </div>
-        <div class="plain" id="just-git">
-          <h2>It's still just git.</h2>
-          <p class="say">Under the hood it runs <span class="mono">simple-git</span> on your disk. Delete RepoYeti and nothing changed.</p>
-        </div>
+      </div>
+      <svg class="drift" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#f1f7fe" d="M0 30C200 4 460 20 700 44S1200 70 1440 40V90H0Z"/></svg>
+    </section>
+
+    <!-- COMPARE -->
+    <section id="compare">
+      <div class="wrap">
+        <div id="just-git"><h2>It's still just git.</h2>
+        <p class="say">Under the hood it runs <span class="mono">simple-git</span> on your disk. Delete RepoYeti and nothing changed.</p></div>
+        <table class="cmp">
+          <tr><th>What your phone reaches</th><th>With</th><th>What that means</th></tr>
+          <tr class="us"><td><svg viewBox="0 0 256 84" aria-hidden="true"><rect x="4" y="8" width="38" height="68" rx="8" fill="#101d38"/><path d="M54 44H182" stroke="#0fa958" stroke-width="3.5" stroke-linecap="round" /><path d="M17 33v18m0-9c0 6 12 2 12-7" stroke="#3ddc84" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="17" cy="33" r="4" fill="#3ddc84"/><circle cx="17" cy="51" r="4" fill="#3ddc84"/><circle cx="29" cy="34" r="4" fill="#3ddc84"/><path d="M196 76V42l24-18 24 18v34Z" fill="#5b3a2c"/><path d="M188 46l32-26 32 26-4 5-28-22-28 22Z" fill="#8db1da"/><rect x="211" y="50" width="18" height="15" fill="#ffc24d"/></svg></td><td>RepoYeti</td><td>Your phone works on the repo that is on your computer. Nothing is cloned.</td></tr>
+          <tr><td><svg viewBox="0 0 256 84" aria-hidden="true"><rect x="4" y="8" width="38" height="68" rx="8" fill="#101d38"/><path d="M54 44H104" stroke="#7d93b5" stroke-width="3.5" stroke-linecap="round" /><path d="M122 60a15 15 0 0 1 2-30 21 21 0 0 1 40 4 14 14 0 0 1 2 26Z" fill="#7d93b5"/><path d="M196 76V42l24-18 24 18v34Z" fill="#5b3a2c"/><path d="M188 46l32-26 32 26-4 5-28-22-28 22Z" fill="#8db1da"/><rect x="211" y="50" width="18" height="15" fill="#3a2620"/></svg></td><td>GitHub Mobile</td><td>Built for pull requests and issues on github.com. It never sees your desktop's working tree.</td></tr>
+          <tr><td><svg viewBox="0 0 256 84" aria-hidden="true"><rect x="4" y="8" width="38" height="68" rx="8" fill="#101d38"/><path d="M17 33v18m0-9c0 6 12 2 12-7" stroke="#ffb35c" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="17" cy="33" r="4" fill="#ffb35c"/><circle cx="17" cy="51" r="4" fill="#ffb35c"/><circle cx="29" cy="34" r="4" fill="#ffb35c"/><path d="M54 44H182" stroke="#7d93b5" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 10"/><path d="M196 76V42l24-18 24 18v34Z" fill="#5b3a2c"/><path d="M188 46l32-26 32 26-4 5-28-22-28 22Z" fill="#8db1da"/><rect x="211" y="50" width="18" height="15" fill="#3a2620"/><path d="M214 49v18m0-9c0 6 12 2 12-7" stroke="#ffb35c" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="214" cy="49" r="2.6" fill="#ffb35c"/><circle cx="214" cy="67" r="2.6" fill="#ffb35c"/><circle cx="226" cy="50" r="2.6" fill="#ffb35c"/></svg></td><td>Working Copy</td><td>Clones each repo onto the phone, a second copy to keep in sync.</td></tr>
+          <tr><td><svg viewBox="0 0 256 84" aria-hidden="true"><rect x="4" y="8" width="38" height="68" rx="8" fill="#101d38"/><path d="M14 36l8 7-8 7M26 51h8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 44H182" stroke="#7d93b5" stroke-width="3.5" stroke-linecap="round" /><path d="M196 76V42l24-18 24 18v34Z" fill="#5b3a2c"/><path d="M188 46l32-26 32 26-4 5-28-22-28 22Z" fill="#8db1da"/><rect x="211" y="50" width="18" height="15" fill="#ffc24d"/></svg></td><td>SSH and a terminal app</td><td>Every git command that exists, including the ones you don't want fat-thumbed.</td></tr>
+        </table>
       </div>
     </section>
 
     <!-- INSTALL -->
-    <section id="build" class="snow">
+    <section id="build">
       <div class="wrap">
         <h2>How to run it.</h2>
         <ol class="install">
@@ -788,40 +884,16 @@
           <li>
             <h3><b>3</b>Scan the code</h3>
             <p>Sign in with Connections on your phone and your repos are there. No app store: it runs in the browser.</p>
-            <div class="peek"><img src="shots/phone-repos.webp" width="720" height="1100" loading="lazy" alt="" /></div>
+            <div class="peek"><img src="shots/step-repos.webp" width="720" height="1200" loading="lazy" alt="" /></div>
           </li>
         </ol>
-        <div class="under"><p><span class="js-app-version">v1.4.0</span> · <a data-dl="sha256" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/SHA256SUMS.txt" download>checksums</a> · <a href="https://github.com/LunarWerxs/RepoYeti/releases" target="_blank" rel="noopener">all releases</a></p><p>Built with Bun, bun:sqlite, Hono, simple-git, Vue 3 and Tailwind.</p></div>
+        <div class="under"><p><span class="js-app-version">v1.4.1</span> · <a data-dl="sha256" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/SHA256SUMS.txt" download>checksums</a> · <a href="https://github.com/LunarWerxs/RepoYeti/releases" target="_blank" rel="noopener">all releases</a></p><p>Built with Bun, bun:sqlite, Hono, simple-git, Vue 3 and Tailwind.</p></div>
       </div>
-    </section>
-
-    <!-- COMPARE -->
-    <section id="compare" class="snow">
-      <div class="wrap">
-        <h2>How it compares.</h2>
-        <table class="cmp">
-          <tr>
-            <th>Instead of</th>
-            <th>RepoYeti</th>
-          </tr>
-          <tr>
-            <td>GitHub Mobile</td>
-            <td>Built for pull requests and issues on github.com. It never sees your desktop's working tree; RepoYeti is that working tree.</td>
-          </tr>
-          <tr>
-            <td>Working Copy</td>
-            <td>Clones each repo onto the phone, a second copy to keep in sync. RepoYeti clones nothing.</td>
-          </tr>
-          <tr>
-            <td>SSH and a terminal app</td>
-            <td>Every git command that exists, including the ones you don't want fat-thumbed. RepoYeti trades that for a UI that simply can't run them.</td>
-          </tr>
-        </table>
-      </div>
+      <svg class="drift" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#101c3e" d="M0 70 130 34 240 58 420 8 560 52 700 30 860 66 1010 20 1150 56 1290 12 1440 60V90H0Z"/></svg>
     </section>
 
     <!-- PRICING -->
-    <section id="pricing" class="night">
+    <section id="pricing" class="dark">
       <div class="wrap">
         <h2>Free unless you're a business.</h2>
         <div class="prices">
@@ -842,10 +914,11 @@
         </div>
         <p class="fine">Checkout is handled by Connections, so that is the name on the receipt. Volume pricing: <a href="https://lunarwerx.com/discord/repoyeti" target="_blank" rel="noopener">ask on Discord</a>. Terms: <a href="pricing.md">pricing.md</a>.</p>
       </div>
+      <svg class="drift" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#1f3166" d="M0 30 160 62 330 18 470 54 640 6 820 60 980 28 1130 64 1290 22 1440 50V90H0Z"/></svg>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="snow">
+    <section id="faq" class="dark">
       <div class="wrap faq-grid">
         <div>
           <h2>What people ask first.</h2>
@@ -904,6 +977,20 @@
           </div>
       </div>
     </section>
+
+    <!-- SUNRISE -->
+    <section class="sunrise dark">
+      <img src="shots/scene-dawn.webp" width="1920" height="1280" loading="lazy" alt="Dawn: the yeti rests on the summit with a hot drink" />
+      <div class="wrap">
+        <h2>Leave the laptop at home.</h2>
+        <div class="hero-cta">
+          <a class="btn btn-primary js-dl-primary" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download aria-label="Download RepoYeti for Windows">
+            <svg class="js-dl-mark" width="19" height="19" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>
+            <span class="js-dl-label">Download for Windows</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="foot">
@@ -920,7 +1007,7 @@
         <a href="/about">About</a> <a href="/contact">Contact</a> <a href="/pricing.md">Pricing</a> <a href="/llms.txt">llms.txt</a>
         <a href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener"><svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#gh"/></svg>GitHub</a>
         <div class="copyright">© 2026 RepoYeti · repoyeti.com</div>
-        <div class="copyright">Last updated: <time datetime="2026-12-22">2026-12-22</time> · <span class="js-app-version">v1.4.0</span></div>
+        <div class="copyright">Last updated: <time datetime="2026-12-22">2026-12-22</time> · <span class="js-app-version">v1.4.1</span></div>
       </div>
     </div>
   </footer>
@@ -1079,23 +1166,62 @@
 </script>
 <!-- /LunarWerx Discord badge -->
 <script>
-/* The recording and the snow run only while they are on screen, and not at all for a visitor
-   who asked for less motion (they get the poster and a Play button). */
+/* The recording, the yeti and the snow. The yeti pushes his snowball up the slope as far as the
+   recording has got: open, edit, diff, commit, pushed. Everything runs only while it is on screen;
+   a visitor who asked for less motion gets the poster, a Play button and a still scene. */
 (function(){
-  var v = document.getElementById('demo'), b = document.getElementById('demo-btn'), s = document.querySelector('.flakes');
-  if (!v || !b) return;
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, held = calm;
-  function label(){ b.textContent = v.paused ? 'Play' : 'Pause'; }
+  var v = document.getElementById('demo'), b = document.getElementById('demo-btn'), st = document.getElementById('stage');
+  if (!v || !b || !st) return;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, held = calm, seen = false;
+  var yeti = st.querySelector('.pusher'), ball = st.querySelector('.ball'), spin = ball.firstElementChild, tag = st.querySelector('.tag');
+
+  /* the slope, in the picture's own 1536 x 1024 units: the same curve the picture was drawn from */
+  var P = [[0,900],[260,885],[480,890],[640,790],[780,700],[850,560],[960,330]], pts = [], len = [0], i, k, t, u;
+  for (k = 0; k < 6; k += 3) for (i = 0; i <= 60; i++) { t = i / 60; u = 1 - t; pts.push([0,1].map(function(j){ return u*u*u*P[k][j] + 3*u*u*t*P[k+1][j] + 3*u*t*t*P[k+2][j] + t*t*t*P[k+3][j]; })); }
+  for (i = 1; i < pts.length; i++) len.push(len[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+  function at(d){ for (var i = 1; i < len.length - 1 && len[i] < d; i++); while (len[i] === len[i-1]) i++;
+    var a = pts[i-1], c = pts[i], f = (d - len[i-1]) / (len[i] - len[i-1]); return { x: a[0] + (c[0]-a[0])*f, y: a[1] + (c[1]-a[1])*f, a: Math.atan2(c[1]-a[1], c[0]-a[0]) }; }
+
+  /* seconds into the recording -> how far up, and what the snowball is carrying */
+  var KEY = [[0,480],[2.5,520],[5.2,640],[9.7,720],[12.4,790],[14.8,840],[18,880],[20.6,915],[22.2,1050],[25.5,1050]];
+  var SAY = [[0,'payments-api'],[5.2,'max'],[9.75,'max → min'],[12.9,'+1 −1'],[17,'fix(refunds)'],[21.6,'Pushed']];
+  function up(t){ for (var i = 1; i < KEY.length - 1 && KEY[i][0] < t; i++); var a = KEY[i-1], c = KEY[i]; return a[1] + (c[1]-a[1]) * Math.min(1, Math.max(0, (t-a[0])/(c[0]-a[0]))); }
+  function say(t){ for (var i = SAY.length - 1; i > 0 && SAY[i][0] > t; i--); return SAY[i][1]; }
+
+  var d = null, W = 0, yw = 0, yh = 0, r = 0, last = 0, walked = 0, raf = 0;
+  function size(){ W = st.clientWidth; yw = yeti.offsetWidth; yh = yeti.offsetHeight; r = ball.offsetWidth / 2; if (d !== null) draw(); }
+  function draw(){
+    var k = W / 1536, q = at(d), c = at(d + yw * .93 / k), n = at(d + yw * .45 / k);
+    yeti.style.transform = 'translate(' + (q.x*k - .35*yw) + 'px,' + (q.y*k - .98*yh) + 'px) rotate(' + (q.a + n.a) / 2 + 'rad)';
+    var bx = c.x*k + Math.sin(c.a)*r*.95, by = c.y*k - Math.cos(c.a)*r*.95;
+    ball.style.transform = 'translate(' + (bx - r) + 'px,' + (by - r) + 'px)';
+    spin.style.transform = 'rotate(' + d*k/r + 'rad)';
+    tag.style.transform = 'translate(' + (bx - tag.offsetWidth/2) + 'px,' + (by - r - 44) + 'px)';
+  }
+  function tick(now){
+    raf = 0;
+    var dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    var to = up(v.currentTime), step = (to - d) * Math.min(1, dt * 3.2); d += step;
+    if (step > .08) { walked += step; yeti.classList.toggle('b', walked % 44 > 22); } else yeti.classList.remove('b');
+    var s = say(v.currentTime); if (tag.textContent !== s) tag.textContent = s;
+    st.classList.toggle('pushed', s === 'Pushed'); draw();
+    if (seen && !v.paused) raf = requestAnimationFrame(tick);
+  }
+  [yeti, ball, tag].forEach(function(e){ e.style.left = e.style.top = '0'; });
+  d = 760; size(); addEventListener('resize', size); yeti.firstElementChild.addEventListener('load', size);
+  function label(){ b.textContent = v.paused ? 'Play' : 'Pause'; if (!v.paused && !raf) raf = requestAnimationFrame(tick); }
   v.controls = false; b.hidden = false; label();
   v.addEventListener('play', label); v.addEventListener('pause', label);
+  if (!calm) v.addEventListener('loadedmetadata', function(){ if (v.currentTime < .1) v.currentTime = 8.9; }, { once: true });
   function go(){ var p = v.play(); if (p) p.catch(function(){}); }
   b.addEventListener('click', function(){ if (v.paused) { held = false; go(); } else { held = true; v.pause(); } });
   if (!window.IntersectionObserver) return;
   new IntersectionObserver(function(e){
-    var on = e[e.length - 1].isIntersecting;
+    var on = e[e.length - 1].isIntersecting; seen = on;
     if (on && !held) go(); else if (!on) v.pause();
-  }, { threshold: .25 }).observe(v);
-  new IntersectionObserver(function(e){ s.classList.toggle('on', e[e.length - 1].isIntersecting && !calm); }).observe(document.querySelector('.hero'));
+  }, { threshold: 0 }).observe(innerWidth > 940 ? st : document.querySelector('.hero'));
+  var snow = new IntersectionObserver(function(e){ e.forEach(function(x){ x.target.classList.toggle('on', x.isIntersecting && !calm); }); });
+  document.querySelectorAll('.snowing').forEach(function(x){ snow.observe(x); });
 })();
 </script>
 <script>

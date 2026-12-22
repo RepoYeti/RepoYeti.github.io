@@ -17,12 +17,15 @@ A single static page, no build step.
 
 - `index.html`: the whole page. Inline CSS; the Figtree font is self-hosted (see `fonts/`); three small
   inline scripts (the Connections analytics pixel loader, which skips localhost, the dismissible
-  notice's localStorage memory, and the play/pause of the recording) plus JSON-LD structured data.
+  notice's localStorage memory, and the hero: recording, yeti and snow) plus JSON-LD structured data.
 - `fonts/`: the Figtree `wght` latin subset from `@fontsource-variable/figtree` (OFL), served from this
   origin so no third-party stylesheet sits in the render path.
 - `shots/`: real captures of the app at 2x, taken from a demo daemon over made-up repos
   (`scripts/make-demo-workspace.ts` in the app repo), and `hotfix.mp4`, a recording of the same app.
   Open a `.json` file once before shooting a diff: the diff gutter's icon font only loads with it.
+  `scene-*.webp` and `yeti-*.webp` are drawings (made with an image model from the owner's own yeti),
+  never product screens; `scene-cabin.webp` has a hole where the monitor is and the real capture sits behind it.
+  The hero's slope is a curve in the page script, in the units of `scene-hero.webp`: redraw one, redraw both.
 - `favicon.svg` - the mark.
 - `CNAME` - the custom domain GitHub Pages serves.
 - `.nojekyll` - skip Jekyll processing (we serve the file as-is).

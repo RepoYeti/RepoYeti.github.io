@@ -31,7 +31,7 @@ RepoYeti deliberately leaves the dangerous git operations out of the app entirel
 - No `git reset --hard`.
 - No rebase from the phone.
 - Pulls are fast-forward-only, a diverged branch stops and tells you instead of merging.
-- Discarding a file shows the diff first; nothing disappears silently.
+- Discarding a file asks first: it names the file and says it can't be undone.
 
 For anything you can't take back, the guidance is to use your laptop instead.
 
