@@ -5,7 +5,7 @@
 RepoYeti runs a small daemon on your machine, finds every git repo you have, and serves a dashboard to your phone over a private tunnel. It's built for the moment you're away from your desk and something needs a git command right now, so you're not typing SSH keys into a phone keyboard or waiting until you get home. The dangerous git operations are deliberately left out (no force-push, no `reset --hard`, no rebase), and pulls are fast-forward-only.
 
 ## Key facts
-- A small daemon runs on your computer, finds every git repo you have, and serves a dashboard to your phone; core git management is fully self-hosted and offline, no LunarWerx account required.
+- A small daemon runs on your computer, finds every git repo you have, and serves a dashboard to your phone; core git management is fully self-hosted and offline on that computer with no account. Opening the dashboard from your phone needs a Connections sign-in.
 - Live repo grid: branch, dirty, ahead/behind status for every repo, updated the moment something changes; fetch every repo in one tap.
 - Git-graph commit history with lanes and merges, lazily paged, each commit showing a files-and-lines delta and a commit-activity chart.
 - Real Monaco (VS Code) diff viewer: syntax highlighting, HEAD diffs, and inline edit-and-save.

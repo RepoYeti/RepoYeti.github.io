@@ -537,7 +537,7 @@
             "name": "Can I force-push or run git reset --hard from RepoYeti?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No, and not as a setting: they aren't in the app. Pulls are fast-forward-only and stop rather than merge when a branch has diverged. Rewriting history belongs at your desk."
+              "text": "No, and not as a setting: they aren't in the app, and neither is rebase. It can amend your last commit, and undo your last commit, pull or branch switch, but not a commit you have already pushed. Both change only the copy on your computer, never the remote. Pulls are fast-forward-only and stop rather than merge when a branch has diverged."
             }
           },
           {
@@ -677,7 +677,7 @@
           </li>
           <li class="step w">
             <h3><b>3</b>Check the diff</h3>
-            <p>One line out, one line in. Nothing else sneaks along.</p>
+            <p>One line out, one line in.</p>
             <div class="pic"><div class="shot"><img src="shots/phone-diff.webp" width="720" height="470" loading="lazy" alt="Diff of refunds.ts on the phone: Math.max on a red line, Math.min on a green line, five unchanged lines folded" /></div></div>
           </li>
           <li class="step n">
@@ -686,7 +686,7 @@
             <div class="pic"><div class="shot"><img src="shots/phone-push.webp" width="720" height="712" loading="lazy" alt="Commit message fix(refunds): never refund more than is left, with the commit menu open on Commit and Push" /></div></div>
           </li>
           <li class="done">
-            <div><h3>Pushed. Back to dinner.</h3><p>No laptop, and no SSH keys typed with your thumbs.</p></div>
+            <div><h3>Pushed. Back to dinner.</h3><p>No laptop, no SSH keys.</p></div>
             <div class="crop"><img src="shots/phone-pushed.webp" width="720" height="1520" loading="lazy" alt="payments-api clean again, with the message Committed and pushed" /></div>
           </li>
         </ol>
@@ -828,7 +828,7 @@
           <div>
             <strong>$0</strong>
             <h3>Noncommercial</h3>
-            <p>Personal projects, learning, research, non-profits. Every feature, no account, no time limit. Source is public under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>.</p>
+            <p>Personal projects, learning, research, non-profits. Every feature, no time limit. Your computer needs no account; phone access needs a Connections sign-in. Source is public under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>.</p>
           </div>
           <div>
             <strong>$29<small>/yr</small></strong>
@@ -869,7 +869,7 @@
 
             <details class="faq-item">
               <summary><h3>Can I force-push or <span class="mono">reset --hard</span> from it?</h3></summary>
-              <p>No, and not as a setting: they aren't in the app. Pulls are fast-forward-only and stop rather than merge when a branch has diverged. Rewriting history belongs at your desk.</p>
+              <p>No, and not as a setting: they aren't in the app, and neither is rebase. It can amend your last commit, and undo your last commit, pull or branch switch, but not a commit you have already pushed. Both change only the copy on your computer, never the remote. Pulls are fast-forward-only and stop rather than merge when a branch has diverged.</p>
             </details>
 
             <details class="faq-item">

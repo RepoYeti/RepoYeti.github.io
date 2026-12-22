@@ -10,7 +10,7 @@ RepoYeti is a small daemon that runs on your own computer, finds every git repos
 
 ## Who it's for
 
-Developers and small teams who already work from git and want to fetch, review, commit, and push against their real desktop repos from a phone, without SSH, without cloning a second copy onto the device, and without giving a phone the power to force-push or rewrite history.
+Developers and small teams who already work from git and want to fetch, review, commit, and push against their real desktop repos from a phone, without SSH, without cloning a second copy onto the device, and without giving a phone the power to force-push or rewrite what is already on the remote.
 
 ## Features
 
@@ -66,11 +66,11 @@ The daemon pings Connections Studio at most once a day for an update check: a ra
 
 ## FAQ
 
-**Is RepoYeti free?** RepoYeti is source-available under PolyForm Noncommercial 1.0.0, copyright LunarWerx Studios. Use is free for purposes permitted by that license; commercial use outside those permissions requires a subscription license, priced at US$29/year or US$3/month per installation (must remain active and renewed to continue commercial use) - buy yearly at https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a or monthly at https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0, full terms at https://repoyeti.com/pricing.md. Checkout is handled by Connections, which is the name on the receipt. Earlier MIT grants remain in effect for earlier copies. No account is required for core git management. Your chosen AI provider may charge for Smart Commit usage.
+**Is RepoYeti free?** RepoYeti is source-available under PolyForm Noncommercial 1.0.0, copyright LunarWerx Studios. Use is free for purposes permitted by that license; commercial use outside those permissions requires a subscription license, priced at US$29/year or US$3/month per installation (must remain active and renewed to continue commercial use) - buy yearly at https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a or monthly at https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0, full terms at https://repoyeti.com/pricing.md. Checkout is handled by Connections, which is the name on the receipt. Earlier MIT grants remain in effect for earlier copies. On the computer that runs it, no account is needed. Phone access and settings sync need a Connections sign-in. Your chosen AI provider may charge for Smart Commit usage.
 
 **Does my code ever leave my computer?** Not to RepoYeti. RepoYeti runs on your machine and nothing is mirrored or uploaded to its servers. What leaves the daemon is what you ask it to send: Git traffic to your own remotes; the diff of the changes you're committing, or the conflicted text you're resolving, to the AI provider you configured, under your own key, only when you use Smart Commit or AI conflict resolution; and the daily update-check ping, which carries no code, file paths, or repo information.
 
-**Can I force-push or run `git reset --hard` from RepoYeti?** No, neither exists in the app. Pulls are fast-forward-only, and there's no rebase from the phone either.
+**Can I force-push or run `git reset --hard` from RepoYeti?** No, and not as a setting: they aren't in the app, and neither is rebase. It can amend your last commit, and undo your last commit, pull or branch switch, but not a commit you have already pushed. Both change only the copy on your computer, never the remote. Pulls are fast-forward-only and stop rather than merge when a branch has diverged.
 
 **What AI provider does Smart Commit use?** Bring-your-own-key. Groq is the suggested free provider; OpenAI, Claude, Gemini, OpenRouter, and DeepSeek also work.
 
