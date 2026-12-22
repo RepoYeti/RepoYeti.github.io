@@ -56,7 +56,7 @@ RepoYeti is source-available under PolyForm Noncommercial 1.0.0, copyright Lunar
 
 Nothing is mirrored or uploaded to RepoYeti's servers. Three things leave the daemon, each only when you use the feature: Git fetch, pull, and push traffic to your own remotes with your own credentials; for AI Smart Commit, AI commit messages, and AI conflict resolution, the changed file list and unified diff (or the conflicted file's text) sent to the AI provider you configured, authenticated with your own key; and, if you turn on settings sync, your dashboard preferences (never repositories, credentials, file paths, or code) to Connections. The optional stable address relay stores only the mapping from your address to your current tunnel.
 
-The daemon pings Connections Studio at most once a day for an update check: a random install id, the version, and a coarse OS tag. From that ping the server also derives and stores a coarse location, the network's ASN, locale, and a truncated user agent, but never an IP address, hostname, username, file path, or anything about your repos or code. Opt out with `REPOYETI_NO_PING=1`.
+The daemon pings Connections Studio at most once a day for an update check: a random install id, the version, and a coarse OS tag. From that ping the server also derives and stores a coarse location, the network's ASN, locale, and a truncated user agent, but never an IP address, hostname, username, file path, or anything about your repos or code. Once a day it also sends how often each action and setting was used, as names from RepoYeti's own code and numbers. Opt out of all of it with `REPOYETI_NO_PING=1`.
 
 ## Limitations
 
