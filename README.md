@@ -15,12 +15,14 @@ The marketing/landing site for **RepoYeti** - a self-hosted, system-wide remote 
 
 A single static page, no build step.
 
-- `index.html`: the whole page. Inline CSS; the Inter font is self-hosted (see `fonts/`); two small
-  inline scripts (the Connections analytics pixel loader, which skips localhost, and the dismissible
-  notice's localStorage memory) plus JSON-LD structured data.
-- `fonts/`: the two Inter `wght` subsets (latin, latin-ext) taken from
-  `@fontsource-variable/inter`, served from this origin so no third-party stylesheet sits in the
-  render path. Replace them by copying the matching files out of that package.
+- `index.html`: the whole page. Inline CSS; the Figtree font is self-hosted (see `fonts/`); three small
+  inline scripts (the Connections analytics pixel loader, which skips localhost, the dismissible
+  notice's localStorage memory, and the play/pause of the recording) plus JSON-LD structured data.
+- `fonts/`: the Figtree `wght` latin subset from `@fontsource-variable/figtree` (OFL), served from this
+  origin so no third-party stylesheet sits in the render path.
+- `shots/`: real captures of the app at 2x, taken from a demo daemon over made-up repos
+  (`scripts/make-demo-workspace.ts` in the app repo), and `hotfix.mp4`, a recording of the same app.
+  Open a `.json` file once before shooting a diff: the diff gutter's icon font only loads with it.
 - `favicon.svg` - the mark.
 - `CNAME` - the custom domain GitHub Pages serves.
 - `.nojekyll` - skip Jekyll processing (we serve the file as-is).

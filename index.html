@@ -6,7 +6,7 @@
   <title>RepoYeti: run git from your phone</title>
   <meta name="description" content="Run git from your phone: a self-hosted daemon and mobile dashboard for every repo on your computer. Fetch, commit, push and read diffs from Android, iPhone or a browser." />
   <meta name="keywords" content="git client for phone, mobile git client, remote git manager, self-hosted git dashboard, GitHub Desktop alternative, git on Android, git on iPhone, Cloudflare Artifacts git, Monaco diff viewer, AI commit messages, MCP git server, LunarWerx" />
-  <meta name="theme-color" content="#0e0e12" />
+  <meta name="theme-color" content="#131d2e" />
   <meta name="color-scheme" content="dark" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="favicon.svg" />
@@ -28,270 +28,247 @@
   <meta name="twitter:title" content="RepoYeti: run git from your phone" />
   <meta name="twitter:description" content="A little daemon on your computer, a dashboard on your phone. Do git from wherever you are." />
 
+  <link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <style>
-    /* Inter, served off this origin. The two files in fonts/ are the `wght` subsets from
-       @fontsource-variable/inter, byte-for-byte what fonts.googleapis.com was handing back
-       (same md5 as the package's inter-latin-wght-normal.woff2 and its latin-ext sibling).
-       The stylesheet link that used to fetch them was render-blocking: nothing painted until
-       fonts.googleapis.com answered, and on a network where that host is blackholed the page
-       page can vendor the files and point @font-face at a relative path. "No bundler" was never the obstacle: a static
-       `wght` is a variable axis, so one file covers 100..900 and there is no per-weight URL. */
+    /* Figtree, served off this origin (latin subset of @fontsource-variable/figtree, OFL). One variable file, 300..900. */
     @font-face {
-      font-family: 'Inter';
-      font-style: normal;
-      font-display: swap;
-      font-weight: 100 900;
-      src: url(fonts/inter-latin-wght-normal.woff2) format('woff2');
-      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      font-family: 'Figtree'; font-style: normal; font-display: swap; font-weight: 300 900;
+      src: url(fonts/figtree-latin-wght-normal.woff2) format('woff2');
     }
-    @font-face {
-      font-family: 'Inter';
-      font-style: normal;
-      font-display: swap;
-      font-weight: 100 900;
-      src: url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');
-      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-    }
-
-    /* Palette mirrors the RepoYeti app: LunarWerx "reka-mira" dark tokens + git-graph green accent. */
+    /* Two grounds, taken from the yeti: night (the navy he stands in) and snow. Green is the
+       app's own button green and is only ever something to press, or a line that was added. */
     :root {
-      --bg:        oklch(0.145 0 0);
-      --surface:   oklch(0.185 0 0);
-      --card:      oklch(0.205 0 0);
-      --muted:     oklch(0.269 0 0);
-      --fg:        oklch(0.985 0 0);
-      --fg-2:      oklch(0.92 0 0);
-      --muted-fg:  oklch(0.708 0 0);
-      --faint:     oklch(0.58 0 0);
-      --border:    oklch(1 0 0 / 10%);
-      --border-2:  oklch(1 0 0 / 16%);
-      --green:     #3ddc84;
-      --green-dim: #2fb56b;
-      --green-soft: rgba(61, 220, 132, 0.13);
-      --red:       #f2726d;
-      --red-soft:  rgba(242, 114, 109, 0.13);
-      --amber:     #e3b341;
-      --radius:    0.625rem;
-      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-      --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --maxw: 1080px;
+      --night: #131d2e; --night-2: #1c2a40; --night-line: #33455f;
+      --snow: #f2f6fa; --white: #fff; --drift: #dfe9f2; --line: #c9d6e2;
+      --ink: #142033; --ink-2: #45566c; --pale: #b9c9da; --ice: #8db4d8;
+      --green: #3ddc84; --green-ink: #0a6b39; --red: #ff8f8a;
+      --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body {
-      margin: 0; background: var(--bg); color: var(--fg);
-      font-family: var(--sans); font-size: 17px; line-height: 1.6;
-      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-    }
-    a { color: var(--green); text-decoration: none; }
-    a:hover { color: #6fe8a5; }
-    h1, h2, h3 { line-height: 1.13; letter-spacing: -0.02em; font-weight: 640; margin: 0; }
-    p { margin: 0 0 0.9rem; }
-    p:last-child { margin-bottom: 0; }
-    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
-    .mono { font-family: var(--mono); }
-    .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--green); margin: 0 0 14px; }
-    .muted { color: var(--muted-fg); }
-    em { font-style: normal; color: var(--green); }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--night); color: var(--ink); font: 400 18px/1.55 'Figtree', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    img, video { display: block; max-width: 100%; height: auto; }
+    h1, h2, h3, p, ul, ol, blockquote, figure { margin: 0; padding: 0; }
+    ul, ol { list-style: none; }
+    a { color: inherit; text-underline-offset: 3px; }
+    code, .mono { font-family: var(--mono); font-size: .9em; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+    .snow { background: var(--snow); }
+    .night { background: var(--night); color: var(--white); }
+    section { padding: 112px 0; position: relative; }
+    h1, h2 { font-weight: 800; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
+    h2 { font-size: clamp(34px, 4.2vw, 54px); }
+    .big { font-size: clamp(42px, 6.6vw, 88px); line-height: .98; }
+    h3 { font-weight: 750; letter-spacing: -.015em; line-height: 1.2; font-size: 26px; }
+    .say { font-size: 20px; color: var(--ink-2); max-width: 58ch; }
+    .night .say { color: var(--pale); }
+    figcaption, .cap { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+    .night figcaption { color: var(--pale); }
 
-    /* Buttons */
-    .btn { display: inline-flex; align-items: center; gap: 9px; font-family: var(--sans); font-weight: 600; border-radius: 9px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; text-decoration: none; }
-    .btn svg { flex: none; }
-    .btn-primary { background: var(--green); color: #06140c; font-size: 15px; padding: 11px 18px; }
-    .btn-primary:hover { background: #57e79a; color: #06140c; }
-    .btn-ghost { background: transparent; color: var(--fg); border: 1px solid var(--border-2); font-size: 14px; padding: 7px 13px; }
-    .btn-ghost:hover { border-color: var(--green); color: var(--green); }
+    /* header */
+    .nav { position: sticky; top: 0; z-index: 20; background: var(--night); color: var(--white); border-bottom: 1px solid var(--night-2); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand .name { font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
+    .nav-right, .nav-links { display: flex; align-items: center; }
+    .nav-right { gap: 12px; }
+    .nav-links { gap: 26px; margin-right: 14px; font-size: 16px; font-weight: 550; }
+    .nav-links a { color: var(--pale); text-decoration: none; padding: 8px 0; }
+    .nav-links a:hover { color: var(--white); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 26px; border-radius: 14px; font-weight: 700; font-size: 18px; text-decoration: none; border: 2px solid transparent; transition: transform .15s, background-color .15s, border-color .15s; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--green); color: #06301a; }
+    .btn-primary:hover { background: #63e79e; }
+    .btn-ghost { border-color: var(--night-line); color: var(--white); }
+    .btn-ghost:hover { border-color: var(--ice); }
+    .snow .btn-line { border-color: var(--ink); }
+    .snow .btn-line:hover { background: var(--ink); color: var(--white); }
+    .nav .btn { min-height: 44px; padding: 0 18px; font-size: 16px; border-radius: 11px; }
+    .nav .btn-icon { width: 44px; padding: 0; }
 
-    /* ── Downloads: platform strip under the hero button, one tile per OS in the
-       install section, the visitor's own marked by the runtime script (owner, 2026-09-16:
-       every platform visible at a glance, no OS named twice, no paragraphs). ── */
-    .dl-platforms{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:.86rem;color:var(--muted-fg)}
-    .dl-platforms .lead{color:var(--muted-fg)}
-    .dl-platforms a{display:inline-flex;align-items:center;gap:6px;color:var(--muted-fg);text-decoration:none;padding:2px 0;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
-    .dl-platforms a:hover{color:var(--fg)}
-    .dl-platforms a.is-you{color:var(--fg);border-bottom-color:var(--green)}
-    .dl-platforms svg{width:13px;height:13px;flex:none;opacity:.85}
-    .os-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;text-align:left}
-    @media(max-width:720px){.os-tiles{grid-template-columns:1fr}}
-    .os-tile{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:9px;background:rgba(255,255,255,0.02);transition:border-color .15s,background .15s}
-    .os-tile:hover{border-color:var(--border-2);background:rgba(255,255,255,0.05)}
-    .os-tile.is-you{border-color:var(--green);background:color-mix(in oklab, var(--green) 9%, transparent)}
-    .os-main{display:flex;flex-direction:column;gap:4px;padding:13px 15px 9px;color:var(--fg);text-decoration:none}
-    .os-h{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:600;color:var(--fg)}
-    .os-h svg{width:15px;height:15px;flex:none;opacity:.85}
-    .os-p{font-size:.8rem;color:var(--muted-fg)}
-    .os-tile.is-you .os-p::after{content:" · your machine";color:var(--green)}
-    .os-alts{display:flex;flex-wrap:wrap;gap:4px 10px;padding:0 15px 12px;font-size:.76rem;color:var(--muted-fg)}
-    .os-alts a{color:var(--muted-fg);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border-2)}
-    .os-alts a:hover{color:var(--fg);text-decoration-color:var(--fg)}
-    .os-foot{margin-top:12px;font-size:.8rem;color:var(--muted-fg)}
-    .os-foot a{color:var(--muted-fg);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border-2)}
-    .os-foot a:hover{color:var(--fg)}
-    .nav-right .btn-icon{padding:7px;gap:0}
-    .nav-right .btn-primary{padding:7px 13px;font-size:14px;gap:7px}
-
-
-    /* Nav */
-    header.nav { position: sticky; top: 0; z-index: 30; backdrop-filter: saturate(150%) blur(12px); background: color-mix(in oklab, var(--bg) 80%, transparent); border-bottom: 1px solid var(--border); }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 620; }
-    .brand .mark { width: 30px; height: 30px; border-radius: 50%; display: block; }
-    .brand .name { font-size: 16px; letter-spacing: -0.01em; }
-    .nav-right { display: flex; align-items: center; gap: 26px; }
-    .nav-links { display: flex; gap: 26px; }
-    .nav-links a { color: var(--muted-fg); font-size: 14px; font-weight: 500; transition: color .15s; }
-    .nav-links a:hover { color: var(--fg); }
-
-    /* Hero */
-    .hero { padding: 76px 0 46px; }
-    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 54px; align-items: center; }
-    .hero h1 { font-size: clamp(35px, 5.1vw, 54px); font-weight: 680; margin: 0 0 18px; }
-    .hero .lede { font-size: 18px; color: var(--muted-fg); max-width: 40ch; }
-    .hero-cta { margin-top: 26px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .hero .fineprint { margin-top: 20px; font-family: var(--mono); font-size: 12.5px; color: var(--faint); display: flex; align-items: center; gap: 9px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 11px rgba(61,220,132,.75); }
-
-    /* Phone */
-    .phone-wrap { display: flex; justify-content: center; }
-    /* Phone proportions, not a rounded box. A current handset is ~9:19.5 with a bezel a few px
-       wide; the old mock had an 11px bezel around a content-height screen, which came out nearly
-       square and read as a generic rounded rectangle. The screen drives the aspect and the shell
-       just wraps it, so the two corner radii stay concentric (outer = inner + bezel). */
-    .phone { width: 300px; max-width: 100%; border-radius: 44px; background: linear-gradient(180deg, #2a2a2e, #131315); padding: 5px; box-shadow: 0 40px 80px -34px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.06); }
-    .phone-demo { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .phone-screen { aspect-ratio: 9 / 19.5; background: var(--bg); border-radius: 39px; overflow: hidden; display: flex; flex-direction: column; }
-    .pill.clean  { color: var(--green); background: var(--green-soft); border-color: rgba(61,220,132,.22); }
-    .pill.dirty  { color: var(--amber); background: rgba(227,179,65,.12); border-color: rgba(227,179,65,.24); }
-
-    /* Section shell - editorial two-column: heading rail (left) + content (right). */
-    section { padding: 60px 0; border-top: 1px solid var(--border); }
-    .sec-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 50px; align-items: start; }
-    .rail h2 { font-size: clamp(23px, 2.7vw, 30px); }
-    .body { min-width: 0; }
-    .body > h3:first-child { margin-top: 0; }
-    .prose { color: var(--muted-fg); font-size: 16.5px; max-width: 62ch; }
-    .founder-quote { margin: 16px 0 0; padding: 14px 18px; background: var(--card); border-left: 3px solid var(--green); border-radius: var(--radius); color: var(--fg-2); font-size: 15.5px; max-width: 62ch; }
-    .founder-quote footer { margin-top: 6px; font-size: 13.5px; color: var(--muted-fg); }
-
-    /* rules */
-    .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-    .rules li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; align-items: start; padding: 13px 15px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); font-size: 15px; }
-    .rules li b { color: var(--fg); font-weight: 620; }
-    .ic { width: 20px; height: 20px; margin-top: 1px; flex: none; }
-
-    /* cards */
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 19px; }
-    .card h3 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 9px; font-weight: 600; }
-    .card p { color: var(--muted-fg); font-size: 14px; margin: 0; }
-    .card .gi { color: var(--green); font-family: var(--mono); }
-
-    /* FAQ - collapsed. Eight answers open at once was 41% of the page's words and read as a
-       wall; a summary row per question keeps the coverage (and the FAQPage rich result) while
-       the page stays short. */
-    .faq-list { display: grid; gap: 9px; }
-    .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
-    .faq-item > summary { cursor: pointer; list-style: none; padding: 14px 16px; font-size: 15.5px; font-weight: 560; color: var(--fg); display: flex; align-items: center; gap: 12px; }
-    .faq-item > summary::-webkit-details-marker { display: none; }
-    .faq-item > summary::after { content: "+"; margin-left: auto; font-family: var(--mono); font-size: 17px; color: var(--muted-fg); line-height: 1; transition: transform .16s ease; }
-    .faq-item[open] > summary::after { content: "\2212"; }
-    .faq-item > summary:hover { color: var(--green); }
-    .faq-item > summary:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: var(--radius); }
-    .faq-item .prose { padding: 0 16px 15px; margin: 0; font-size: 15.5px; }
-
-    /* comparison table */
-    .cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
-    .cmp th, .cmp td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    .cmp th { color: var(--muted-fg); font-weight: 560; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
-    .cmp tr:last-child td { border-bottom: none; }
-    .cmp td:first-child { color: var(--fg); font-weight: 560; width: 34%; }
-    .cmp td:last-child { color: var(--muted-fg); }
-
-    /* won't-do */
-    .wontdo { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
-    .wontdo li { display: flex; align-items: center; gap: 11px; font-family: var(--mono); font-size: 13.5px; color: var(--fg-2); }
-    .wontdo .x { width: 18px; height: 18px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--red); background: var(--red-soft); border: 1px solid rgba(242,114,109,.28); font-size: 10px; font-weight: 700; }
-
-    /* real app screenshots (phone-framed) */
-    /* Phone frame for the phone captures - same thin-bezel treatment as the hero mock. */
-    .shot { width: 300px; max-width: 100%; margin: 0 auto; border-radius: 44px; background: linear-gradient(180deg, #2a2a2e, #131315); padding: 5px; box-shadow: 0 40px 80px -34px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.06); }
-    .shot img { width: 100%; display: block; border-radius: 39px; }
-
-    /* Desktop captures are 1440px wide. Squeezing one into the 300px phone frame made it
-       unreadable, so it gets its own full-width frame with browser-ish (not phone) rounding,
-       and its section stacks instead of sitting in a 0.8/1.2 column split. */
-    .shot-wide { display: none; }
-    .shot-wide img { width: 100%; display: block; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 30px 70px -36px rgba(0,0,0,.85); }
-    @media (min-width: 901px) {
-      .shot { display: none; }
-      .shot-wide { display: block; }
-      .sec-shot .sec-grid { grid-template-columns: 1fr; gap: 30px; }
-      .sec-shot .rail { max-width: 68ch; }
+    /* hero: a night slope with the phone planted in it */
+    .hero { padding: 0; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 40px; min-height: 780px; position: relative; z-index: 2; }
+    .hero-copy { padding: 104px 0 190px; }
+    h1 { font-size: clamp(50px, 7.1vw, 100px); line-height: .94; letter-spacing: -.045em; }
+    .lede { margin-top: 28px; font-size: 22px; line-height: 1.45; color: var(--pale); max-width: 30em; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+    .dl-platforms { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; font-size: 16px; color: var(--pale); }
+    .dl-platforms a { display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; text-decoration: none; }
+    .dl-platforms a:hover, .dl-platforms .is-you { color: var(--white); text-decoration: underline; }
+    .fineprint { margin-top: 10px; font-size: 16px; color: var(--pale); }
+    .hero-show { position: relative; padding-top: 46px; }
+    .phone { width: 350px; border-radius: 46px; padding: 11px; background: #05080d; box-shadow: 0 0 0 2px #4c6180, 0 40px 70px -30px rgba(0,0,0,.8); }
+    .phone > * { width: 100%; border-radius: 36px; }
+    .hero .phone { position: relative; z-index: 1; margin-left: auto; }
+    .hero .phone video { aspect-ratio: 360 / 760; background: #0a0a0a; }
+    .yeti { position: absolute; z-index: 2; width: 224px; bottom: 34px; left: -78px; }
+    .slope { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 190px; z-index: 1; }
+    .slope.front { z-index: 3; height: 74px; }
+    .hero-note { position: relative; z-index: 4; background: var(--snow); padding-top: 14px; }
+    .hero-note .wrap { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+    .playbtn { font: 700 15px/1 'Figtree', sans-serif; color: var(--ink); background: var(--white); border: 2px solid var(--line); border-radius: 10px; min-height: 44px; padding: 0 16px; cursor: pointer; }
+    .playbtn:hover { border-color: var(--ink); }
+    .flakes { position: absolute; top: 0; bottom: 0; left: 54%; right: 0; }
+    .flakes i { position: absolute; top: -12px; width: 7px; height: 7px; border-radius: 50%; background: #dce9f5; opacity: .65; transform: translateY(var(--y)); }
+    @media (prefers-reduced-motion: no-preference) {
+      .flakes.on i { animation: fall var(--d) linear infinite; animation-delay: var(--w); }
+      @keyframes fall { from { transform: translate(0, -20px); } to { transform: translate(var(--x), 860px); } }
     }
 
-    /* mockup chrome */
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 24px 60px -34px rgba(0,0,0,.8); }
-    .panel-bar { display: flex; align-items: center; gap: 8px; padding: 10px 13px; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .panel-bar .fname { font-family: var(--mono); font-size: 12px; color: var(--fg-2); }
-    .panel-bar .tag { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
-    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-left: auto; }
-    .seg span { font-family: var(--mono); font-size: 10px; padding: 3px 8px; color: var(--muted-fg); }
-    .seg span.on { background: var(--green); color: #06140c; }
+    /* the fix, step by step */
+    #scenario { padding-top: 96px; }
+    .steps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; margin-top: 60px; }
+    .step { background: var(--drift); border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; padding: 38px 38px 0; }
+    .step.n { grid-column: span 5; } .step.w { grid-column: span 7; }
+    .done h3 { text-wrap: balance; }
+    .step h3 { font-size: 32px; letter-spacing: -.025em; }
+    .step h3 b { display: inline-block; min-width: 1.15em; color: #4d7ba6; font-weight: 800; }
+    .step p { margin-top: 10px; font-size: 18px; color: var(--ink-2); max-width: 44ch; }
+    .step .pic { margin: 34px auto 0; }
+    .step .shot { border-radius: 26px 26px 0 0; box-shadow: 0 0 0 9px #05080d, 0 24px 50px -18px rgba(20,32,51,.5); }
+    .step .pic { margin-top: auto; padding-top: 38px; }
+    .step.w .shot { border-radius: 18px 18px 0 0; }
+    .step.w .shot img { border-radius: inherit; width: 560px; }
+    .step.n .shot img { border-radius: inherit; width: 350px; }
+    .done { grid-column: 1 / -1; background: var(--night); color: var(--white); border-radius: 30px; display: grid; grid-template-columns: 1fr 440px; gap: 40px; align-items: center; padding: 0 56px; overflow: hidden; }
+    .done h3 { font-size: clamp(38px, 4.6vw, 62px); letter-spacing: -.035em; line-height: 1; }
+    .done p { margin-top: 16px; font-size: 20px; color: var(--pale); max-width: 34ch; }
+    .done .crop { height: 380px; overflow: hidden; display: flex; align-items: flex-end; }
+    .done .crop img { width: 440px; margin-bottom: 40px; border-radius: 0 0 40px 40px; box-shadow: 0 0 0 9px #05080d, 0 0 0 11px #4c6180; }
 
-    /* git graph mockup */
-    .grow { display: grid; grid-template-columns: 54px 1fr; align-items: center; height: 44px; padding: 0 14px 0 0; border-bottom: 1px solid var(--border); }
-    .grow:last-child { border-bottom: none; }
-    .gmeta { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-    .gmeta .subj { color: var(--fg-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .gmeta .hash { font-family: var(--mono); font-size: 10.5px; color: var(--faint); flex: none; }
-    .gmeta .auth { font-family: var(--mono); font-size: 10px; color: var(--faint); margin-left: auto; flex: none; }
-    .gmeta .wt { color: var(--green); }
+    /* the dashboard, wide */
+    #dashboard { padding-top: 24px; }
+    .head { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px 64px; align-items: end; }
+    .screen { margin-top: 48px; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px #05080d, 0 50px 90px -40px rgba(20,32,51,.65); background: #0a0a0a; }
+    .screen img { width: 100%; }
+    .cap { margin-top: 16px; }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 56px; }
+    .facts h3 { font-size: 21px; } .facts p { margin-top: 6px; font-size: 17px; color: var(--ink-2); }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 56px; align-items: center; margin-top: 52px; }
+    .pair .screen { margin: 0; }
+    .pair .phone { width: 330px; }
+    .screen.graph { aspect-ratio: 1504 / 1230; } .screen.graph img { width: 170.2%; max-width: none; margin-left: -35.1%; margin-top: -8%; }
 
-    /* monaco diff mockup */
-    .diff { font-family: var(--mono); font-size: 12.5px; line-height: 1.8; }
-    .dline { display: grid; grid-template-columns: 32px 32px 1fr; }
-    .dline .ln { text-align: right; padding-right: 11px; color: var(--faint); user-select: none; font-size: 11px; }
-    .dline code { padding-right: 14px; white-space: pre; overflow: hidden; color: var(--muted-fg); }
-    .dline.add { background: var(--green-soft); } .dline.add code { color: #9defc0; } .dline.add .sign { color: var(--green); }
-    .dline.del { background: var(--red-soft); } .dline.del code { color: #f4a3a0; } .dline.del .sign { color: var(--red); }
-    .dline .sign { color: transparent; }
-    .fold { padding: 5px 14px 5px 66px; background: var(--surface); color: var(--green-dim); font-size: 11px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .tok-k { color: #c6a2ff; } .tok-s { color: #a8d08f; } .tok-f { color: #7fc7ff; }
+    /* what it refuses */
+    #safety { overflow: hidden; }
+    .refuse { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px 80px; margin-top: 36px; align-items: start; }
+    #safety .say { margin-top: 28px; font-size: 24px; }
+    .cmds li { font: 600 clamp(24px, 3.1vw, 42px)/1.2 var(--mono); letter-spacing: -.04em; color: var(--white); padding: 20px 0; border-bottom: 1px solid var(--night-line); white-space: nowrap; }
+    .cmds s { position: relative; display: inline-block; text-decoration: none; }
+    .cmds s::after { content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 5px; border-radius: 3px; background: var(--red); transform: rotate(-4deg); }
+    .cmds small { display: block; font: 500 17px/1.4 'Figtree', sans-serif; letter-spacing: 0; color: var(--pale); margin-top: 6px; white-space: normal; }
+    .rules li { font-size: 20px; line-height: 1.45; color: var(--pale); padding: 20px 0; border-bottom: 1px solid var(--night-line); }
+    .rules b { display: block; color: var(--white); font-weight: 700; font-size: 23px; letter-spacing: -.015em; }
+    .laptop { margin-top: 56px; font-size: 24px; font-weight: 650; color: var(--white); }
 
-    /* terminal */
-    .terminal { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--card); box-shadow: 0 20px 50px -32px rgba(0,0,0,.8); }
-    .term-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .term-bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-    .term-bar .r { background: #ff5f56; } .term-bar .y { background: #ffbd2e; } .term-bar .g { background: #27c93f; }
-    .term-bar .lbl { margin-left: 8px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
-    .term-body { padding: 15px 17px; font-family: var(--mono); font-size: 13px; line-height: 1.9; color: var(--fg-2); white-space: pre-wrap; word-break: break-word; }
-    .term-body .p { color: var(--green); } .term-body .c { color: var(--faint); }
-    .stackline { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--faint); }
-    .stackline span { color: var(--muted-fg); }
+    /* smart commit + just git */
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .two .say { margin-top: 18px; }
+    .two .shot { border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 9px #05080d, 0 30px 60px -24px rgba(20,32,51,.6); }
+    .two .shot img { width: 100%; }
+    .plain { margin-top: 88px; padding-top: 44px; border-top: 2px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 24px 80px; align-items: baseline; }
+
+    /* install */
+    #build { padding-top: 0; }
+    .install { background: var(--white); border: 2px solid var(--ink); border-radius: 30px; margin-top: 44px; display: grid; grid-template-columns: 1fr 1.35fr 1fr; }
+    .install > li { padding: 36px; }
+    .install > li + li { border-left: 2px solid var(--line); }
+    .install h3 b { color: #4d7ba6; margin-right: 6px; }
+    .install p { margin-top: 10px; font-size: 17px; color: var(--ink-2); }
+    .os-tile { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .os-tile:last-of-type { border-bottom: 0; }
+    .os-main { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; text-decoration: none; font-weight: 700; font-size: 19px; }
+    .os-main svg { align-self: center; }
+    .os-main:hover .os-n { text-decoration: underline; }
+    .os-p { font-weight: 450; font-size: 16px; color: var(--ink-2); }
+    .is-you .os-n::after { content: ' (yours)'; font-weight: 500; color: var(--green-ink); }
+    .os-alts { display: block; font-size: 15px; color: var(--ink-2); margin-top: 4px; } .os-alts a { margin-right: 10px; }
+    .cmdbox { background: var(--night); color: var(--white); border-radius: 14px; padding: 18px 20px; margin-top: 18px; font: 500 16px/1.5 var(--mono); }
+    .cmdbox span { display: block; font: 450 15px/1.4 'Figtree', sans-serif; color: var(--pale); margin-bottom: 14px; }
+    .cmdbox span:last-child { margin: 0; }
+    .peek { margin-top: 26px; height: 128px; overflow: hidden; border-radius: 18px 18px 0 0; box-shadow: 0 0 0 6px #05080d; }
+    .install > li:last-child { overflow: hidden; padding-bottom: 0; }
+    .under { margin-top: 20px; font-size: 16px; color: var(--ink-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; }
+
+    /* compare, pricing, faq */
+    #compare { padding-top: 0; }
+    .cmp { width: 100%; border-collapse: collapse; margin-top: 40px; }
+    .cmp th { text-align: left; font-size: 16px; font-weight: 600; color: var(--ink-2); padding: 0 24px 12px 0; }
+    .cmp td { vertical-align: top; padding: 24px 24px 24px 0; border-top: 2px solid var(--line); font-size: 19px; color: var(--ink-2); }
+    .cmp td:first-child { width: 32%; font-weight: 750; font-size: 24px; letter-spacing: -.015em; color: var(--ink); }
+    .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 80px; margin-top: 56px; }
+    .prices strong { display: block; font-size: clamp(64px, 8vw, 112px); font-weight: 850; letter-spacing: -.05em; line-height: .95; }
+    .prices strong small { font-size: .3em; letter-spacing: -.01em; font-weight: 700; margin-left: 6px; }
+    .prices h3 { margin-top: 14px; } .prices p { margin-top: 8px; color: var(--pale); max-width: 42ch; }
+    .prices .hero-cta { margin-top: 22px; }
+    .fine { margin-top: 44px; font-size: 17px; color: var(--pale); }
+    .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px 80px; align-items: start; }
+    .faq-item { border-top: 2px solid var(--line); } .faq-item:last-child { border-bottom: 2px solid var(--line); }
+    .faq-item summary { cursor: pointer; list-style: none; padding: 20px 44px 20px 0; position: relative; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: '+'; position: absolute; right: 8px; top: 12px; font-size: 30px; line-height: 1.2; font-weight: 400; color: var(--ink-2); }
+    .faq-item[open] summary::after { content: '\2212'; }
+    .faq-item h3 { font-size: 20px; }
+    .faq-item p { padding: 0 44px 24px 0; color: var(--ink-2); }
+    .founder { margin-top: 44px; font-size: 18px; color: var(--ink-2); }
+    .founder footer { margin-top: 10px; font-size: 16px; }
 
     /* footer */
-    footer { border-top: 1px solid var(--border); padding: 38px 0 54px; }
-    .foot-grid { display: flex; align-items: flex-start; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
-    .foot-left { max-width: 60%; }
-    .foot-note { max-width: 52ch; font-size: 13px; color: var(--faint); font-family: var(--mono); line-height: 1.7; margin-top: 12px; }
-    .foot-note code { color: var(--muted-fg); }
-    .foot-links { display: flex; flex-direction: column; gap: 9px; align-items: flex-end; }
-    .foot-links a { color: var(--muted-fg); font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
-    .foot-links a:hover { color: var(--fg); }
-    .copyright { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-top: 6px; }
+    .foot { background: var(--night); color: var(--pale); padding: 64px 0 80px; font-size: 16px; }
+    .foot-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px 80px; }
+    .foot .brand { color: var(--white); } .foot-note { margin-top: 14px; max-width: 62ch; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; align-content: start; }
+    .foot-links a { padding: 4px 0; display: inline-flex; gap: 7px; align-items: center; } .foot-links div { flex-basis: 100%; }
 
-    @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 40px; }
-      .hero { padding: 50px 0 22px; }
-      .hero .lede { max-width: none; }
-      .phone-wrap { order: 2; }
-      .sec-grid { grid-template-columns: 1fr; gap: 18px; }
-      .grid2, .wontdo { grid-template-columns: 1fr; }
-      .foot-left { max-width: 100%; }
-      .foot-links { align-items: flex-start; }
+    @media (max-width: 1080px) {
+      .nav-links { display: none; }
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+      .hero-copy { padding: 64px 0 0; } .flakes { display: none; }
+      .hero-show { width: 520px; max-width: 100%; margin: 0 auto; padding-bottom: 0; }
+      .yeti { left: 0; width: 190px; }
+      .steps { gap: 20px; } .step.n, .step.w { grid-column: 1 / -1; }
+      .head, .two, .plain, .refuse, .faq-grid, .foot-grid { grid-template-columns: 1fr; }
+      .two { gap: 44px; }
+      .facts { grid-template-columns: 1fr 1fr; }
+      .pair { grid-template-columns: 1fr; justify-items: center; }
+      .install { grid-template-columns: 1fr; } .install > li + li { border-left: 0; border-top: 2px solid var(--line); }
+      .done { grid-template-columns: 1fr; padding: 48px 36px 0; }
     }
-    @media (max-width: 560px) { .nav-links { display: none; } body { font-size: 16px; } section { padding: 48px 0; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media (max-width: 640px) {
+      body { font-size: 17px; }
+      .wrap { padding: 0 20px; }
+      section { padding: 76px 0; }
+      .nav-inner { height: 60px; } .nav .btn-icon { display: none; }
+      .hero-copy { padding-top: 44px; }
+      h1 { font-size: clamp(46px, 15.2vw, 64px); }
+      .lede { font-size: 19px; margin-top: 20px; } .say { font-size: 18px; }
+      .hero-cta .btn { width: 100%; }
+      .hero-show { padding-top: 40px; }
+      .hero .phone { width: min(310px, 86%); margin-right: 0; }
+      .yeti { width: 128px; left: -14px; bottom: 26px; }
+      .hero-note .wrap { justify-content: space-between; }
+      .steps { margin-top: 36px; }
+      .step { padding: 28px 22px 0; border-radius: 24px; } .step h3 { font-size: 27px; }
+      .step.w .shot img, .step.n .shot img { width: 100%; }
+      .step .pic { margin-left: 4px; margin-right: 4px; }
+      .step.w .shot, .step.n .shot { box-shadow: 0 0 0 7px #05080d; }
+      .done { padding: 38px 22px 0; border-radius: 24px; } .done .crop { height: 320px; } .done .crop img { width: calc(100% - 20px); margin: 0 10px 34px; border-radius: 0 0 30px 30px; }
+      #dashboard { padding-top: 0; }
+      .screen.scroll { overflow-x: auto; } .screen.scroll img { width: 760px; max-width: none; }
+      .screen { margin-top: 32px; border-radius: 12px; }
+      .facts { grid-template-columns: 1fr; gap: 22px; margin-top: 40px; }
+      .pair { margin-top: 36px; } .pair .phone { width: 100%; max-width: 330px; } .screen.graph { display: none; }
+      .refuse { margin-top: 36px; gap: 36px; }
+      .cmds li { font-size: clamp(22px, 7.2vw, 30px); }
+      .install { border-radius: 22px; } .install > li { padding: 26px 20px; }
+      .cmdbox { font-size: 15px; padding: 16px; overflow-wrap: anywhere; }
+      .cmp, .cmp tbody, .cmp tr, .cmp td { display: block; } .cmp tr:first-child { display: none; }
+      .cmp td { padding: 0 0 22px; border: 0; } .cmp td:first-child { width: auto; padding: 22px 0 6px; border-top: 2px solid var(--line); }
+      .prices { grid-template-columns: 1fr; gap: 48px; }
+      .plain { margin-top: 60px; }
+    }
   </style>
   <!-- ARGUS Analytics Pixel (Connections, analytics.connectionsapi.com).
        The key is a PUBLIC ingest key and is meant to ship in client JS.
@@ -365,7 +342,7 @@
           }
         ],
         "url": "https://repoyeti.com/",
-        "dateModified": "2026-12-19",
+        "dateModified": "2026-12-22",
         "image": "https://repoyeti.com/og.png",
         "softwareHelp": {
           "@type": "CreativeWork",
@@ -500,7 +477,7 @@
         "@id": "https://repoyeti.com/#site",
         "name": "RepoYeti",
         "url": "https://repoyeti.com/",
-        "dateModified": "2026-12-19",
+        "dateModified": "2026-12-22",
         "inLanguage": "en-US",
         "publisher": { "@id": "https://lunarwerx.com/#org" }
       },
@@ -508,7 +485,7 @@
         "@type": "WebPage",
         "@id": "https://repoyeti.com/#webpage",
         "url": "https://repoyeti.com/",
-        "dateModified": "2026-12-19",
+        "dateModified": "2026-12-22",
         "name": "RepoYeti: run git from your phone",
         "description": "Run git from your phone: a self-hosted daemon and mobile dashboard for every repo on your computer. Fetch, commit, push and read diffs from Android, iPhone or a browser.",
         "inLanguage": "en-US",
@@ -630,21 +607,21 @@
   <header class="nav">
     <div class="wrap nav-inner">
       <div class="brand">
-        <img class="mark" src="favicon.svg" alt="RepoYeti" width="30" height="30" />
+        <img class="mark" src="favicon.svg" alt="RepoYeti" width="36" height="36" />
         <span class="name">RepoYeti</span>
       </div>
       <div class="nav-right">
         <nav class="nav-links">
-          <a href="#safety">Safety</a>
-          <a href="#graph">Graph</a>
-          <a href="#diff">Diffs</a>
+          <a href="#scenario">How it works</a>
           <a href="#dashboard">Dashboard</a>
-          <a href="#build">How it works</a>
+          <a href="#graph">Graph</a>
+          <a href="#safety">Safety</a>
+          <a href="#build">Install</a>
           <a href="#pricing">Pricing</a>
         </nav>
-        <a class="btn btn-ghost btn-icon" href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#gh"/></svg></a>
+        <a class="btn btn-ghost btn-icon" href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#gh"/></svg></a>
         <a class="btn btn-primary js-dl-primary" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download aria-label="Download RepoYeti for Windows">
-          <svg class="js-dl-mark" width="14" height="14" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>
+          <svg class="js-dl-mark" width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>
           Download
         </a>
       </div>
@@ -653,316 +630,297 @@
 
   <main>
     <!-- HERO -->
-    <section class="hero" style="border-top:none">
+    <section class="hero night">
+      <div class="flakes" aria-hidden="true"><i style="left:6%;--y:120px;--x:40px;--d:17s;--w:-3s"></i><i style="left:15%;--y:560px;--x:-30px;--d:21s;--w:-12s"></i><i style="left:27%;--y:70px;--x:26px;--d:15s;--w:-7s"></i><i style="left:38%;--y:610px;--x:50px;--d:23s;--w:-18s"></i><i style="left:47%;--y:210px;--x:-24px;--d:18s;--w:-1s"></i><i style="left:55%;--y:90px;--x:34px;--d:20s;--w:-9s"></i><i style="left:62%;--y:330px;--x:-40px;--d:16s;--w:-14s"></i><i style="left:89%;--y:60px;--x:22px;--d:19s;--w:-5s"></i><i style="left:95%;--y:280px;--x:-36px;--d:22s;--w:-16s"></i></div>
+      <svg class="slope" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true"><path fill="#c3d4e4" d="M0 120C240 60 420 150 700 120S1180 20 1440 84V190H0Z"/></svg>
       <div class="wrap hero-grid">
-        <div>
-          <p class="kicker">Self-hosted remote git manager</p>
+        <div class="hero-copy">
           <h1>Push a hotfix from your phone.</h1>
-          <p class="lede">A little daemon on your computer that finds your git repos and puts them on your phone. Fetch, commit, inspect Monaco diffs, and push fast-forward updates across Windows, macOS, and Linux.</p>
+          <p class="lede">RepoYeti runs on your computer, finds your git repos and puts them on your phone. Read the diff, fix the line, commit and push from wherever you are.</p>
           <div class="hero-cta">
             <a class="btn btn-primary js-dl-primary" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download aria-label="Download RepoYeti for Windows">
-              <svg class="js-dl-mark" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>
+              <svg class="js-dl-mark" width="19" height="19" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>
               <span class="js-dl-label">Download for Windows</span>
             </a>
             <a class="btn btn-ghost" href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener">View source</a>
           </div>
-          <p class="dl-platforms"><a data-tile="win" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download><svg width="13" height="13" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>Windows</a> <a data-tile="mac" data-dl="macos-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-arm64.tar.gz" download><svg width="13" height="13" fill="currentColor" aria-hidden="true"><use href="#os-apple"/></svg>macOS</a> <a data-tile="linux" data-dl="linux-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-x64.tar.gz" download><svg width="13" height="13" fill="currentColor" aria-hidden="true"><use href="#os-linux"/></svg>Linux</a></p>
-          <div class="fineprint"><span class="dot"></span> Runs on your machine. Nothing is uploaded to us.</div>
+          <p class="dl-platforms"><a data-tile="win" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>Windows</a> <a data-tile="mac" data-dl="macos-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-arm64.tar.gz" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-apple"/></svg>macOS</a> <a data-tile="linux" data-dl="linux-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-x64.tar.gz" download><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-linux"/></svg>Linux</a></p>
+          <p class="fineprint">Free for personal use. Nothing is uploaded to us.</p>
         </div>
-        <div class="phone-wrap">
+        <div class="hero-show">
           <div class="phone">
-            <div class="phone-screen">
-              <!-- The actual app, recorded against the demo workspace by
-                   scripts/refresh-screenshots.ts. This used to be a hand-written HTML
-                   imitation of the repo grid, which meant the first thing a visitor saw
-                   was a drawing of the product rather than the product. -->
-              <img class="phone-demo" src="demo.gif"
-                   alt="RepoYeti on a phone: opening a repo, viewing a Monaco diff of a changed file, then the commit graph with its activity chart"
-                   width="400" height="850" />
-            </div>
+            <video id="demo" width="720" height="1520" poster="shots/phone-poster.webp" muted loop playsinline controls preload="metadata" aria-label="Screen recording of RepoYeti on a phone: opening the payments-api repo, changing max to min in refunds.ts, reading the diff, then Commit and Push">
+              <source src="shots/hotfix.mp4" type="video/mp4" />
+            </video>
           </div>
+          <img class="yeti" src="shots/yeti.webp" alt="" width="596" height="640" />
         </div>
       </div>
+      <svg class="slope front" viewBox="0 0 1440 74" preserveAspectRatio="none" aria-hidden="true"><path fill="#f2f6fa" d="M0 44C300 4 560 66 860 40S1260 14 1440 34V74H0Z"/></svg>
     </section>
+    <div class="hero-note"><div class="wrap"><p class="cap">The real app, recorded. The repos are made up.</p><button class="playbtn" id="demo-btn" type="button" hidden>Pause</button></div></div>
 
     <!-- SCENARIO -->
-    <section id="scenario">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">Why it exists</p><h2>Your build went red. You're at dinner.</h2></div>
-        <div class="body">
-          <p class="prose">For when something needs a git command and you are away from your desk. RepoYeti runs a local daemon on your computer, watches every repository folder you choose, and serves a fast mobile dashboard without cloning anything to your phone.</p>
-          <div class="prose muted" style="margin-top:10px;font-size:14.5px">By Michael Griswold · <a href="https://lunarwerx.com/" target="_blank" rel="noopener">LunarWerx</a></div>
-          <blockquote class="founder-quote studio-note">"We built RepoYeti so you can inspect diffs, commit, and push from your phone without ever copying your repositories or keys off your own machine."<footer>- Michael Griswold, LunarWerx</footer></blockquote>
-        </div>
+    <section id="scenario" class="snow">
+      <div class="wrap">
+        <h2 class="big">Your build went red. You're at dinner.</h2>
+        <ol class="steps">
+          <li class="step n">
+            <h3><b>1</b>Open the repo</h3>
+            <p>Every repo on your computer is here, with what has changed.</p>
+            <div class="pic"><div class="shot"><img src="shots/phone-repos.webp" width="720" height="1100" loading="lazy" alt="RepoYeti on a phone listing six repos: payments-api pinned on top, api-gateway two commits ahead with one changed file, web-dashboard five ahead" /></div></div>
+          </li>
+          <li class="step w">
+            <h3><b>2</b>Fix the line</h3>
+            <p>It said <code>max</code>. It should say <code>min</code>. Tap Edit, change it, save. The file changes on your computer.</p>
+            <div class="pic"><div class="shot"><img src="shots/phone-edit.webp" width="720" height="640" loading="lazy" alt="refunds.ts open for editing on the phone, line 9 now reads return Math.min(asked, left), with a green Save button" /></div></div>
+          </li>
+          <li class="step w">
+            <h3><b>3</b>Check the diff</h3>
+            <p>One line out, one line in. Nothing else sneaks along.</p>
+            <div class="pic"><div class="shot"><img src="shots/phone-diff.webp" width="720" height="470" loading="lazy" alt="Diff of refunds.ts on the phone: Math.max on a red line, Math.min on a green line, five unchanged lines folded" /></div></div>
+          </li>
+          <li class="step n">
+            <h3><b>4</b>Commit &amp; Push</h3>
+            <p>Say what you did and send it.</p>
+            <div class="pic"><div class="shot"><img src="shots/phone-push.webp" width="720" height="712" loading="lazy" alt="Commit message fix(refunds): never refund more than is left, with the commit menu open on Commit and Push" /></div></div>
+          </li>
+          <li class="done">
+            <div><h3>Pushed. Back to dinner.</h3><p>No laptop, and no SSH keys typed with your thumbs.</p></div>
+            <div class="crop"><img src="shots/phone-pushed.webp" width="720" height="1520" loading="lazy" alt="payments-api clean again, with the message Committed and pushed" /></div>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- SAFETY -->
-    <section id="safety">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">What it won't let you do</p><h2>An app that can push git from your phone should scare you.</h2></div>
-        <div class="body">
-          <p class="prose" style="margin-bottom:18px">So the dangerous parts are absent: no force-push, no <span class="mono">reset --hard</span>. A phone is a lousy place to rewrite history.</p>
-          <ul class="rules">
-            <li>
-              <svg class="ic" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="rgba(61,220,132,.12)" stroke="rgba(61,220,132,.4)"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#3ddc84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span><b>Pull only fast-forwards.</b> If your branch has diverged, it stops and tells you instead of merging.</span>
-            </li>
-            <li>
-              <svg class="ic" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="rgba(61,220,132,.12)" stroke="rgba(61,220,132,.4)"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#3ddc84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span><b>No force-push.</b> The flag doesn't exist in here.</span>
-            </li>
-            <li>
-              <svg class="ic" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="rgba(61,220,132,.12)" stroke="rgba(61,220,132,.4)"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#3ddc84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span><b>Commits use the right identity.</b> So nothing goes out under your personal email at 11pm.</span>
-            </li>
-            <li>
-              <svg class="ic" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="rgba(61,220,132,.12)" stroke="rgba(61,220,132,.4)"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#3ddc84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span><b>Discarding a file shows the diff first.</b> Nothing disappears on you.</span>
-            </li>
-          </ul>
-          <!-- The old #wontdo section said this same thing a second time, in its own band. Two
-               sections making one argument read as padding, so the list moved in here. -->
-          <ul class="wontdo" style="margin:18px 0 14px">
-            <li><span class="x">✕</span> No force push</li>
-            <li><span class="x">✕</span> No hard reset</li>
-            <li><span class="x">✕</span> No rebase from your phone</li>
-            <li><span class="x">✕</span> No non-fast-forward merge</li>
-            <li><span class="x">✕</span> No identity mix-ups</li>
-            <li><span class="x">✕</span> No keys leaving your daemon</li>
-          </ul>
-          <p class="prose muted">For anything you can't take back, use your laptop.</p>
+    <!-- DASHBOARD + DIFF -->
+    <section id="dashboard" class="snow">
+      <div class="wrap">
+        <div class="head" id="diff">
+          <h2>See your whole machine at once.</h2>
+          <p class="say">On a bigger screen: repos on one side, code on the other. It's the actual VS Code editor (Monaco), with diffs against HEAD.</p>
+        </div>
+        <figure><div class="screen scroll" tabindex="0" role="group" aria-label="Dashboard screenshot"><img src="shots/desk-diff.webp" width="2560" height="1480" loading="lazy" alt="RepoYeti in a desktop browser: six repos on the left with web-dashboard open, and the diff of exportCsv.ts on the right with added and removed lines" /></div></figure>
+        <div class="facts">
+          <div><h3>Fetch everything</h3><p>One tap checks every repo for what moved overnight.</p></div>
+          <div><h3>Live</h3><p>Commit in your terminal and watch it show up here.</p></div>
+          <div><h3>Pin and hide</h3><p>Keep the repos you use on top. Hide the rest.</p></div>
+          <div><h3>Right identity</h3><p>Work email on work repos, personal on the rest.</p></div>
         </div>
       </div>
     </section>
 
     <!-- GIT GRAPH -->
-    <section id="graph" class="sec-shot">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">History</p><h2>The commit graph, like you get on desktop.</h2><p class="prose" style="margin-top:14px">Branches get lanes, merges connect back up, uncommitted work sits on top. Your actual <span class="mono">git log</span>, drawn.</p></div>
-        <div class="body">
-          <div class="shot"><img src="shots/graph-mobile.png" alt="Git-graph history in the RepoYeti app on a phone, commit-activity chart above commit lanes with a branch and a merge" loading="lazy" /></div>
-          <div class="shot-wide"><img src="shots/graph-desktop.png" alt="Git-graph history in the RepoYeti app, commit-activity chart above commit lanes with a branch and a merge" loading="lazy" /></div>
+    <section id="graph" class="snow" style="padding-top:0">
+      <div class="wrap">
+        <div class="head"><h2>The commit graph, like you get on desktop.</h2><p class="say">Branches get lanes, merges connect back up, uncommitted work sits on top. Your actual <span class="mono">git log</span>, drawn.</p></div>
+        <div class="pair">
+          <div class="screen graph"><img src="shots/desk-graph.webp" width="2560" height="1480" loading="lazy" alt="Commit graph of api-gateway in a browser: daily activity chart, then commits with a feature branch lane merging into main" /></div>
+          <div class="phone"><img src="shots/phone-graph.webp" width="720" height="1520" loading="lazy" alt="The same commit graph on a phone, with activity chart, branch lane and merge" /></div>
         </div>
       </div>
     </section>
 
-    <!-- MONACO DIFF -->
-    <section id="diff" class="sec-shot">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">Viewer &amp; diffs</p><h2>It's the actual VS Code editor.</h2><p class="prose" style="margin-top:14px">Real Monaco: syntax highlighting, proper diffs against HEAD, unchanged parts folded away. Fix a typo and save, right there.</p></div>
-        <div class="body">
-          <div class="shot"><img src="shots/diff-mobile.png" alt="Monaco diff viewer in the RepoYeti app on a phone, syntax highlighting with added and removed lines" loading="lazy" /></div>
-          <div class="shot-wide"><img src="shots/diff-desktop.png" alt="Monaco diff viewer in the RepoYeti app, syntax highlighting with added and removed lines" loading="lazy" /></div>
+    <!-- SAFETY -->
+    <section id="safety" class="night">
+      <div class="wrap">
+        <h2 class="big">An app that can push git from your phone should scare you.</h2>
+        <p class="say">So the dangerous parts are absent.</p>
+        <div class="refuse">
+          <ul class="cmds">
+            <li><s>git push --force</s></li>
+            <li><s>git reset --hard</s></li>
+            <li><s>git rebase</s></li>
+          </ul>
+          <ul class="rules">
+            <li><b>Pull only fast-forwards.</b> If your branch has diverged, it stops and tells you instead of merging.</li>
+            <li><b>Commits use the right identity.</b> Nothing goes out under your personal email at 11pm.</li>
+            <li><b>Discarding a file shows the diff first.</b> Nothing disappears on you.</li>
+            <li><b>Your keys stay on your computer.</b></li>
+          </ul>
         </div>
+        <p class="laptop">For anything you can't take back, use your laptop.</p>
       </div>
     </section>
 
-    <!-- DASHBOARD -->
-    <section id="dashboard">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">Every repo, one screen</p><h2>See your whole machine at once.</h2></div>
-        <div class="body">
-          <p class="prose" style="margin-bottom:18px">Every repo you have, with which are dirty, ahead or behind. Live, so it updates itself.</p>
-          <div class="grid2">
-            <div class="card"><h3><span class="gi">↻</span> Fetch everything at once</h3><p>One tap checks every repo. Handy for spotting what moved overnight.</p></div>
-            <div class="card"><h3><span class="gi">◈</span> Updates live</h3><p>Commit in your terminal and watch it show up here.</p></div>
-            <div class="card"><h3><span class="gi">⚑</span> Pin and hide</h3><p>Keep the repos you actually use on top. Hide the rest.</p></div>
-            <div class="card"><h3><span class="gi">⌥</span> Right identity, always</h3><p>Work email on work repos, personal on the rest. You don't have to think about it.</p></div>
+    <!-- SMART COMMIT + JUST GIT -->
+    <section id="smart-commit" class="snow">
+      <div class="wrap">
+        <div class="two">
+          <div>
+            <h2>Let AI untangle a messy commit.</h2>
+            <p class="say">A dozen files, three unrelated things. Tap Auto and Smart Commit suggests clean splits.</p>
+            <p class="say">Bring your own key: Groq (free), OpenAI, Claude, Gemini, OpenRouter or DeepSeek. Your code only ever reaches the model you picked.</p>
           </div>
+          <div class="shot"><img src="shots/phone-commit.webp" width="720" height="530" loading="lazy" alt="The commit box on a phone, with a green Commit button beside the Auto button that runs Smart Commit" /></div>
+        </div>
+        <div class="plain" id="just-git">
+          <h2>It's still just git.</h2>
+          <p class="say">Under the hood it runs <span class="mono">simple-git</span> on your disk. Delete RepoYeti and nothing changed.</p>
         </div>
       </div>
     </section>
 
-    <!-- SMART COMMIT -->
-    <section id="smart-commit">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">Smart Commit</p><h2>Let AI untangle a messy commit.</h2></div>
-        <div class="body">
-          <p class="prose">A dozen files touching three unrelated things. Smart Commit reads the diff and suggests clean splits.</p>
-          <p class="prose" style="margin-top:12px">Bring your own key: Groq (free), OpenAI, Claude, Gemini, OpenRouter or DeepSeek. Your code only ever reaches the model you picked.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- JUST GIT -->
-    <section id="just-git">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">No lock-in</p><h2>It's still just git.</h2></div>
-        <div class="body">
-          <p class="prose">Under the hood it runs <span class="mono">simple-git</span> on your disk. Delete RepoYeti and nothing changed.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- BUILD -->
-    <section id="build">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">Running it</p><h2>How to run it.</h2></div>
-        <div class="body">
-          <p class="prose" style="margin-bottom:16px">One binary for macOS, Linux and Windows. Point it at your code folders, sign in with Connections, and your phone can reach it.</p>
-          <div class="os-tiles">
-            <div class="os-tile" data-tile="win">
-              <a class="os-main" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download aria-label="Download RepoYeti for Windows, the single .exe">
-                <span class="os-h"><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg>Windows</span>
-                <span class="os-p">.exe · one file</span>
-              </a>
-              <span class="os-alts">also <a data-dl="win-x64-zip" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.zip" download>.zip</a> <a data-dl="win-x64-tray" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64-with-tray.zip" download>.zip with tray</a></span>
+    <!-- INSTALL -->
+    <section id="build" class="snow">
+      <div class="wrap">
+        <h2>How to run it.</h2>
+        <ol class="install">
+          <li>
+            <h3><b>1</b>Download</h3>
+            <div class="os-tiles" style="margin-top:8px">
+              <div class="os-tile" data-tile="win">
+                <a class="os-main" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download aria-label="Download RepoYeti for Windows, the single .exe"><svg width="17" height="17" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg><span class="os-n">Windows</span><span class="os-p">one .exe</span></a>
+                <span class="os-alts">also <a data-dl="win-x64-zip" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.zip" download>.zip</a> <a data-dl="win-x64-tray" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64-with-tray.zip" download>.zip with tray</a></span>
+              </div>
+              <div class="os-tile" data-tile="mac">
+                <a class="os-main" data-dl="macos-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-arm64.tar.gz" download aria-label="Download RepoYeti for macOS on Apple silicon"><svg width="17" height="17" fill="currentColor" aria-hidden="true"><use href="#os-apple"/></svg><span class="os-n">macOS</span><span class="os-p">Apple silicon</span></a>
+              </div>
+              <div class="os-tile" data-tile="linux">
+                <a class="os-main" data-dl="linux-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-x64.tar.gz" download aria-label="Download RepoYeti for Linux x64"><svg width="17" height="17" fill="currentColor" aria-hidden="true"><use href="#os-linux"/></svg><span class="os-n">Linux</span><span class="os-p">x64</span></a>
+              </div>
             </div>
-            <div class="os-tile" data-tile="mac">
-              <a class="os-main" data-dl="macos-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-arm64.tar.gz" download aria-label="Download RepoYeti for macOS on Apple silicon">
-                <span class="os-h"><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-apple"/></svg>macOS</span>
-                <span class="os-p">Apple silicon</span>
-              </a>
-            </div>
-            <div class="os-tile" data-tile="linux">
-              <a class="os-main" data-dl="linux-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-x64.tar.gz" download aria-label="Download RepoYeti for Linux x64">
-                <span class="os-h"><svg width="15" height="15" fill="currentColor" aria-hidden="true"><use href="#os-linux"/></svg>Linux</span>
-                <span class="os-p">x64</span>
-              </a>
-            </div>
-          </div>
-          <p class="os-foot"><span class="js-app-version">v1.4.0</span> · <a data-dl="sha256" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/SHA256SUMS.txt" download>checksums</a> · <a href="https://github.com/LunarWerxs/RepoYeti/releases" target="_blank" rel="noopener">all releases</a></p>
-          <div class="terminal" style="margin-top:20px">
-            <div class="term-bar"><i class="r"></i><i class="y"></i><i class="g"></i><span class="lbl">bash</span></div>
-            <div class="term-body"><span class="p">$</span> repoyeti add-root ~/code     <span class="c"># where your repos live</span>
-<span class="p">$</span> repoyeti start               <span class="c"># start it, get a link for your phone</span></div>
-          </div>
-          <p class="stackline"><span>Bun</span> · <span>bun:sqlite</span> · <span>Hono</span> · <span>simple-git</span> · <span>Vue 3</span> + <span>Tailwind</span> PWA</p>
-        </div>
+          </li>
+          <li>
+            <h3><b>2</b>Point it at your code</h3>
+            <div class="cmdbox">repoyeti add-root ~/code<span>where your repos live</span>repoyeti start --tunnel<span>a private Cloudflare tunnel and a QR code (needs cloudflared)</span></div>
+          </li>
+          <li>
+            <h3><b>3</b>Scan the code</h3>
+            <p>Sign in with Connections on your phone and your repos are there. No app store: it runs in the browser.</p>
+            <div class="peek"><img src="shots/phone-repos.webp" width="720" height="1100" loading="lazy" alt="" /></div>
+          </li>
+        </ol>
+        <div class="under"><p><span class="js-app-version">v1.4.0</span> · <a data-dl="sha256" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/SHA256SUMS.txt" download>checksums</a> · <a href="https://github.com/LunarWerxs/RepoYeti/releases" target="_blank" rel="noopener">all releases</a></p><p>Built with Bun, bun:sqlite, Hono, simple-git, Vue 3 and Tailwind.</p></div>
       </div>
     </section>
 
     <!-- COMPARE -->
-    <section id="compare">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">Alternatives</p><h2>How it compares.</h2></div>
-        <div class="body">
-          <table class="cmp">
-            <tr>
-              <th>Instead of</th>
-              <th>RepoYeti</th>
-            </tr>
-            <tr>
-              <td>GitHub Mobile</td>
-              <td>Built for pull requests and issues on github.com. It never sees your desktop's working tree; RepoYeti is that working tree.</td>
-            </tr>
-            <tr>
-              <td>Working Copy</td>
-              <td>Clones each repo onto the phone, a second copy to keep in sync. RepoYeti clones nothing.</td>
-            </tr>
-            <tr>
-              <td>SSH and a terminal app</td>
-              <td>Every git command that exists, including the ones you don't want fat-thumbed. RepoYeti trades that for a UI that simply can't run them.</td>
-            </tr>
-          </table>
-        </div>
+    <section id="compare" class="snow">
+      <div class="wrap">
+        <h2>How it compares.</h2>
+        <table class="cmp">
+          <tr>
+            <th>Instead of</th>
+            <th>RepoYeti</th>
+          </tr>
+          <tr>
+            <td>GitHub Mobile</td>
+            <td>Built for pull requests and issues on github.com. It never sees your desktop's working tree; RepoYeti is that working tree.</td>
+          </tr>
+          <tr>
+            <td>Working Copy</td>
+            <td>Clones each repo onto the phone, a second copy to keep in sync. RepoYeti clones nothing.</td>
+          </tr>
+          <tr>
+            <td>SSH and a terminal app</td>
+            <td>Every git command that exists, including the ones you don't want fat-thumbed. RepoYeti trades that for a UI that simply can't run them.</td>
+          </tr>
+        </table>
       </div>
     </section>
 
     <!-- PRICING -->
-    <section id="pricing">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">Licensing</p><h2>Free unless you're a business.</h2></div>
-        <div class="body">
-          <div class="grid2" style="margin-bottom:16px">
-            <div class="card">
-              <h3><span class="gi">$0</span> Noncommercial</h3>
-              <p>Personal projects, learning, research, non-profits. Every feature, no account, no time limit. Source is public under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>.</p>
-            </div>
-            <div class="card">
-              <h3><span class="gi">$29/yr</span> Commercial</h3>
-              <p>Or $3/mo per machine running the daemon; the phones are free. Subscription; must remain active and renewed to continue commercial use.</p>
+    <section id="pricing" class="night">
+      <div class="wrap">
+        <h2>Free unless you're a business.</h2>
+        <div class="prices">
+          <div>
+            <strong>$0</strong>
+            <h3>Noncommercial</h3>
+            <p>Personal projects, learning, research, non-profits. Every feature, no account, no time limit. Source is public under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>.</p>
+          </div>
+          <div>
+            <strong>$29<small>/yr</small></strong>
+            <h3>Commercial</h3>
+            <p>Or $3/mo per machine running the daemon; the phones are free. Subscription; must remain active and renewed to continue commercial use.</p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a" target="_blank" rel="noopener">Buy yearly ($29/yr)</a>
+              <a class="btn btn-ghost" href="https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0" target="_blank" rel="noopener">Buy monthly ($3/mo)</a>
             </div>
           </div>
-          <div class="hero-cta" style="margin:0 0 16px">
-            <a class="btn btn-primary" href="https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a" target="_blank" rel="noopener">Buy yearly ($29/yr)</a>
-            <a class="btn" href="https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0" target="_blank" rel="noopener">Buy monthly ($3/mo)</a>
-          </div>
-          <p class="prose muted">Checkout is handled by Connections, so that is the name on the receipt. Volume pricing: <a href="https://lunarwerx.com/discord/repoyeti" target="_blank" rel="noopener">ask on Discord</a>. Terms: <a href="pricing.md">pricing.md</a>.</p>
         </div>
+        <p class="fine">Checkout is handled by Connections, so that is the name on the receipt. Volume pricing: <a href="https://lunarwerx.com/discord/repoyeti" target="_blank" rel="noopener">ask on Discord</a>. Terms: <a href="pricing.md">pricing.md</a>.</p>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section id="faq">
-      <div class="wrap sec-grid">
-        <div class="rail"><p class="kicker">FAQ</p><h2>What people ask first.</h2></div>
-        <div class="body">
+    <section id="faq" class="snow">
+      <div class="wrap faq-grid">
+        <div>
+          <h2>What people ask first.</h2>
+          <blockquote class="founder studio-note">"We built RepoYeti so you can inspect diffs, commit, and push from your phone without ever copying your repositories or keys off your own machine."<footer>By Michael Griswold, <a href="https://lunarwerx.com/" target="_blank" rel="noopener">LunarWerx</a></footer></blockquote>
+        </div>
           <div class="faq-list">
             <details class="faq-item">
-              <summary><h3 style="display:inline;font:inherit;margin:0">What is RepoYeti?</h3></summary>
-              <p class="prose">A small daemon on your computer that finds every git repo you have and serves a dashboard to your phone: status, history, diffs, commit, push. Your code never moves.</p>
+              <summary><h3>What is RepoYeti?</h3></summary>
+              <p>A small daemon on your computer that finds every git repo you have and serves a dashboard to your phone: status, history, diffs, commit, push. Your code never moves.</p>
             </details>
 
             <details class="faq-item">
-              <summary><h3 style="display:inline;font:inherit;margin:0">Does my code ever leave my computer?</h3></summary>
-              <p class="prose">Not to us. Git traffic goes to your own remotes. AI features send only the diff you're committing, to the provider you configured, under your key, when you press the button. Beyond that, a once-a-day version check carries a random install id, the version, and a coarse OS tag. Set <span class="mono">REPOYETI_NO_PING=1</span> to switch even that off.</p>
+              <summary><h3>Does my code ever leave my computer?</h3></summary>
+              <p>Not to us. Git traffic goes to your own remotes. AI features send only the diff you're committing, to the provider you configured, under your key, when you press the button. Beyond that, a once-a-day version check carries a random install id, the version, and a coarse OS tag. Set <span class="mono">REPOYETI_NO_PING=1</span> to switch even that off.</p>
             </details>
 
             <details class="faq-item">
-              <summary><h3 style="display:inline;font:inherit;margin:0">Is RepoYeti free?</h3></summary>
-              <p class="prose">Free to download and run under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>: personal projects, research, education, non-profits. The source is public. Commercial use needs a subscription licence: <b>$29/year or $3/month per installation</b>, renewed to continue commercial use. See <a href="#pricing">Pricing</a>.</p>
+              <summary><h3>Is RepoYeti free?</h3></summary>
+              <p>Free to download and run under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>: personal projects, research, education, non-profits. The source is public. Commercial use needs a subscription licence: <b>$29/year or $3/month per installation</b>, renewed to continue commercial use. See <a href="#pricing">Pricing</a>.</p>
             </details>
 
             <details class="faq-item">
-              <summary>Can I force-push or <span class="mono">reset --hard</span> from it?</summary>
-              <p class="prose">No, and not as a setting: they aren't in the app. Pulls are fast-forward-only and stop rather than merge when a branch has diverged. Rewriting history belongs at your desk.</p>
+              <summary><h3>Can I force-push or <span class="mono">reset --hard</span> from it?</h3></summary>
+              <p>No, and not as a setting: they aren't in the app. Pulls are fast-forward-only and stop rather than merge when a branch has diverged. Rewriting history belongs at your desk.</p>
             </details>
 
             <details class="faq-item">
-              <summary>What AI provider does Smart Commit use?</summary>
-              <p class="prose">Whichever you bring. Groq is suggested (free, about three clicks); OpenAI, Claude, Gemini, OpenRouter and DeepSeek also work. Your key lives in your OS keychain and is sent only to the provider it belongs to.</p>
+              <summary><h3>What AI provider does Smart Commit use?</h3></summary>
+              <p>Whichever you bring. Groq is suggested (free, about three clicks); OpenAI, Claude, Gemini, OpenRouter and DeepSeek also work. Your key lives in your OS keychain and is sent only to the provider it belongs to.</p>
             </details>
 
             <details class="faq-item">
-              <summary>How do I reach it from my phone?</summary>
-              <p class="prose">Run <span class="mono">repoyeti start --tunnel</span>. It opens a private Cloudflare tunnel and prints a QR code. Sign-in returns through <span class="mono">app.repoyeti.com</span>, which works only while your daemon is running; your dashboard and git traffic never pass through it.</p>
+              <summary><h3>How do I reach it from my phone?</h3></summary>
+              <p>Run <span class="mono">repoyeti start --tunnel</span>. It opens a private Cloudflare tunnel and prints a QR code. Sign-in returns through <span class="mono">app.repoyeti.com</span>, which works only while your daemon is running; your dashboard and git traffic never pass through it.</p>
             </details>
 
             <details class="faq-item">
-              <summary>Which git hosts does it work with?</summary>
-              <p class="prose">Any remote your desktop already reaches: GitHub, GitLab, Bitbucket, Gitea, Forgejo or your own server, over SSH or HTTPS. Cloudflare Artifacts works too: save one Cloudflare API token and each operation gets a short-lived token for that one repo.</p>
+              <summary><h3>Which git hosts does it work with?</h3></summary>
+              <p>Any remote your desktop already reaches: GitHub, GitLab, Bitbucket, Gitea, Forgejo or your own server, over SSH or HTTPS. Cloudflare Artifacts works too: save one Cloudflare API token and each operation gets a short-lived token for that one repo.</p>
             </details>
 
             <details class="faq-item">
-              <summary>What else does LunarWerx make?</summary>
-              <p class="prose">Other developer tools, most free for personal use: <a href="https://devwebui.lunarwerx.com/" target="_blank" rel="noopener">DevWebUI</a> manages local dev servers; <a href="https://sagethumbs.lunarwerx.com/" target="_blank" rel="noopener">SageThumbs 2K</a> adds Windows Explorer thumbnails for 360+ file types. All are at <a href="https://lunarwerx.com/" target="_blank" rel="noopener">lunarwerx.com</a>.</p>
+              <summary><h3>What else does LunarWerx make?</h3></summary>
+              <p>Other developer tools, most free for personal use: <a href="https://devwebui.lunarwerx.com/" target="_blank" rel="noopener">DevWebUI</a> manages local dev servers; <a href="https://sagethumbs.lunarwerx.com/" target="_blank" rel="noopener">SageThumbs 2K</a> adds Windows Explorer thumbnails for 360+ file types. All are at <a href="https://lunarwerx.com/" target="_blank" rel="noopener">lunarwerx.com</a>.</p>
             </details>
 
             <details class="faq-item">
-              <summary>How is it different from GitHub Mobile or Working Copy?</summary>
-              <p class="prose">GitHub Mobile works on repos hosted at github.com, not your desktop's working tree. Working Copy clones each repo onto the phone, a second copy to keep in sync. RepoYeti clones nothing: your desktop stays the one working tree and the phone is a window onto it.</p>
+              <summary><h3>How is it different from GitHub Mobile or Working Copy?</h3></summary>
+              <p>GitHub Mobile works on repos hosted at github.com, not your desktop's working tree. Working Copy clones each repo onto the phone, a second copy to keep in sync. RepoYeti clones nothing: your desktop stays the one working tree and the phone is a window onto it.</p>
             </details>
 
             <details class="faq-item">
-              <summary>Is it code-signed?</summary>
-              <p class="prose">Yes, from 1.0.1 on. The executable, the tray launcher and the tray scripts are Authenticode-signed as <span class="mono">CN=LUNARWERX LLC</span> and timestamped, so Windows names the publisher. Integrity is separate and always was: every release ships a <span class="mono">SHA256SUMS.txt</span>, and the updater refuses any download whose hash doesn't match it.</p>
+              <summary><h3>Is it code-signed?</h3></summary>
+              <p>Yes, from 1.0.1 on. The executable, the tray launcher and the tray scripts are Authenticode-signed as <span class="mono">CN=LUNARWERX LLC</span> and timestamped, so Windows names the publisher. Integrity is separate and always was: every release ships a <span class="mono">SHA256SUMS.txt</span>, and the updater refuses any download whose hash doesn't match it.</p>
             </details>
           </div>
-        </div>
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer class="foot">
     <div class="wrap foot-grid">
       <div class="foot-left">
         <div class="brand">
-          <img class="mark" src="favicon.svg" alt="" width="26" height="26" style="width:26px;height:26px" />
+          <img class="mark" src="favicon.svg" alt="" width="30" height="30" />
           <span class="name">RepoYeti</span>
         </div>
         <p class="foot-note"><code>app.repoyeti.com</code> is your daemon's own login. It only works while your daemon is running, and it isn't this page.</p>
         <p class="foot-note">Also from LunarWerx: <a href="https://devwebui.lunarwerx.com/" target="_blank" rel="noopener">DevWebUI</a> · <a href="https://sagethumbs.lunarwerx.com/" target="_blank" rel="noopener">SageThumbs 2K</a> · <a href="https://normwind.lunarwerx.com/" target="_blank" rel="noopener">NormWind</a> · <a href="https://anatomyof.lunarwerx.com/" target="_blank" rel="noopener">AnatomyOf</a> · <a href="https://quickdictate.lunarwerx.com/" target="_blank" rel="noopener">QuickDictate</a> · <a href="https://github.com/LunarWerxs" target="_blank" rel="noopener">all on GitHub</a></p>
       </div>
       <div class="foot-links">
-        <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/pricing.md">Pricing</a> · <a href="/llms.txt">llms.txt</a>
-        <a href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener">
-          <svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#gh"/></svg>
-          GitHub
-        </a>
+        <a href="/about">About</a> <a href="/contact">Contact</a> <a href="/pricing.md">Pricing</a> <a href="/llms.txt">llms.txt</a>
+        <a href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener"><svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#gh"/></svg>GitHub</a>
         <div class="copyright">© 2026 RepoYeti · repoyeti.com</div>
-        <div class="copyright">Last updated: <time datetime="2026-12-19">2026-12-19</time> · <span class="js-app-version">v1.4.0</span></div>
+        <div class="copyright">Last updated: <time datetime="2026-12-22">2026-12-22</time> · <span class="js-app-version">v1.4.0</span></div>
       </div>
     </div>
   </footer>
@@ -1120,6 +1078,26 @@
 })();
 </script>
 <!-- /LunarWerx Discord badge -->
+<script>
+/* The recording and the snow run only while they are on screen, and not at all for a visitor
+   who asked for less motion (they get the poster and a Play button). */
+(function(){
+  var v = document.getElementById('demo'), b = document.getElementById('demo-btn'), s = document.querySelector('.flakes');
+  if (!v || !b) return;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, held = calm;
+  function label(){ b.textContent = v.paused ? 'Play' : 'Pause'; }
+  v.controls = false; b.hidden = false; label();
+  v.addEventListener('play', label); v.addEventListener('pause', label);
+  function go(){ var p = v.play(); if (p) p.catch(function(){}); }
+  b.addEventListener('click', function(){ if (v.paused) { held = false; go(); } else { held = true; v.pause(); } });
+  if (!window.IntersectionObserver) return;
+  new IntersectionObserver(function(e){
+    var on = e[e.length - 1].isIntersecting;
+    if (on && !held) go(); else if (!on) v.pause();
+  }, { threshold: .25 }).observe(v);
+  new IntersectionObserver(function(e){ s.classList.toggle('on', e[e.length - 1].isIntersecting && !calm); }).observe(document.querySelector('.hero'));
+})();
+</script>
 <script>
 /* Download links, version label and JSON-LD, kept current without a redeploy; the
    big buttons follow the visitor's machine; the platform strip and the install tiles
