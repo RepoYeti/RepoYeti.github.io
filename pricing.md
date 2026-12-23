@@ -1,15 +1,14 @@
 # RepoYeti pricing
 
-Machine-readable summary for agents and buyers. Plain-language answer: **RepoYeti is free for purposes permitted by PolyForm Noncommercial 1.0.0.** Commercial use outside those permissions requires a separate license from LunarWerx Studios.
+Machine-readable summary for agents and buyers. Plain-language answer: **RepoYeti is free for personal and qualified non-profit use.** Commercial, business and government use requires a license from LunarWerx LLC.
 
 ## Product cost
 
 | Item | Cost | Notes |
 |---|---|---|
-| RepoYeti daemon + dashboard, noncommercial use | $0 | Source-available under PolyForm Noncommercial 1.0.0, copyright LunarWerx Studios. Covers personal projects, learning, research and non-profits. Consult the license for its own definitions of permitted purposes and organizational uses. Every feature; nothing is time-limited or feature-gated. |
+| RepoYeti daemon + dashboard, personal use | $0 | Covers personal use and qualified non-profits; the license defines both. Every feature; nothing is time-limited or feature-gated. |
 | RepoYeti commercial license | **US$29/year or US$3/month per installation** | One subscription license per machine running the daemon. The phones and browsers you read it on are not counted. The subscription must remain active and be renewed to continue commercial use; there is no perpetual license. Cancel any time at https://checkout.connections.icu/manage. |
 | Account / sign-in | $0, optional | Core git management (repo grid, fetch, commit, push, history, diffs) is fully self-hosted and works offline with no account. "Sign in with Connections" is only needed for the remote tunnel and optional settings sync, and is off by default. |
-| Source code | $0 | https://github.com/LunarWerxs/RepoYeti, PolyForm Noncommercial 1.0.0. Bundled file-type icons are from vscode-icons under a separate CC BY-SA license. |
 
 Buy a commercial license:
 - Yearly (US$29/year): https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a
@@ -34,14 +33,14 @@ RepoYeti itself never charges for these; any cost comes from a third-party servi
 
 ## License
 
-PolyForm Noncommercial 1.0.0, starting with RepoYeti 1.0.0. Earlier MIT grants remain in effect for earlier copies. Third-party components retain their own licenses. Full text: https://github.com/LunarWerxs/RepoYeti/blob/main/LICENSE
+Proprietary, all rights reserved by LunarWerx LLC. Earlier releases keep the license they came with. Third-party components retain their own licenses. Full text: https://github.com/LunarWerxs/RepoYeti/blob/main/LICENSE
 
 ## Current version
 
-v1.0.1, https://github.com/LunarWerxs/RepoYeti/releases
+v1.4.2, https://github.com/LunarWerxs/RepoYeti/releases
 
 ## Links
 
 - Home: https://repoyeti.com/
 - Full brief: https://repoyeti.com/llms-full.txt
-- Source: https://github.com/LunarWerxs/RepoYeti
+- Downloads and guides: https://github.com/LunarWerxs/RepoYeti

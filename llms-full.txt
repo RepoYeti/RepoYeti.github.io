@@ -2,7 +2,7 @@
 
 > A little daemon on your computer, a dashboard on your phone. Fetch, commit, and push from anywhere, with a live repo grid, git-graph history, Monaco diffs, and AI Smart Commit.
 
-Version: v1.3.0. RepoYeti is source-available under PolyForm Noncommercial 1.0.0, copyright LunarWerx Studios. Use is free for purposes permitted by that license; commercial use outside those permissions requires a subscription license, priced at US$29/year or US$3/month per installation (must remain active and renewed to continue commercial use) - buy yearly at https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a or monthly at https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0, full terms at https://repoyeti.com/pricing.md. Checkout is handled by Connections, which is the name on the receipt. Earlier MIT grants remain in effect for earlier copies.
+Version: v1.3.0. RepoYeti is proprietary software, copyright LunarWerx LLC. It is free for personal and qualified non-profit use; commercial, business and government use requires a subscription license, priced at US$29/year or US$3/month per installation (must remain active and renewed to continue commercial use) - buy yearly at https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a or monthly at https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0, full terms at https://repoyeti.com/pricing.md. Checkout is handled by Connections, which is the name on the receipt. Earlier MIT grants remain in effect for earlier copies.
 
 ## What it is
 
@@ -50,7 +50,7 @@ Built with Bun, `bun:sqlite`, Hono, and `simple-git` on the daemon; Vue 3 + Tail
 
 ## Pricing
 
-RepoYeti is source-available under PolyForm Noncommercial 1.0.0, copyright LunarWerx Studios. Use is free for purposes permitted by that license; commercial use outside those permissions requires a subscription license, priced at US$29/year or US$3/month per installation (must remain active and renewed to continue commercial use) - buy yearly at https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a or monthly at https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0, full terms at https://repoyeti.com/pricing.md. Checkout is handled by Connections, which is the name on the receipt. Earlier MIT grants remain in effect for earlier copies. See /pricing.md for licensing and third-party costs.
+RepoYeti is proprietary software, copyright LunarWerx LLC. It is free for personal and qualified non-profit use; commercial, business and government use requires a subscription license, priced at US$29/year or US$3/month per installation (must remain active and renewed to continue commercial use) - buy yearly at https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a or monthly at https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0, full terms at https://repoyeti.com/pricing.md. Checkout is handled by Connections, which is the name on the receipt. Earlier MIT grants remain in effect for earlier copies. See /pricing.md for licensing and third-party costs.
 
 ## Privacy
 
@@ -66,7 +66,7 @@ The daemon pings Connections Studio at most once a day for an update check: a ra
 
 ## FAQ
 
-**Is RepoYeti free?** RepoYeti is source-available under PolyForm Noncommercial 1.0.0, copyright LunarWerx Studios. Use is free for purposes permitted by that license; commercial use outside those permissions requires a subscription license, priced at US$29/year or US$3/month per installation (must remain active and renewed to continue commercial use) - buy yearly at https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a or monthly at https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0, full terms at https://repoyeti.com/pricing.md. Checkout is handled by Connections, which is the name on the receipt. Earlier MIT grants remain in effect for earlier copies. On the computer that runs it, no account is needed. Phone access and settings sync need a Connections sign-in. Your chosen AI provider may charge for Smart Commit usage.
+**Is RepoYeti free?** RepoYeti is proprietary software, copyright LunarWerx LLC. It is free for personal and qualified non-profit use; commercial, business and government use requires a subscription license, priced at US$29/year or US$3/month per installation (must remain active and renewed to continue commercial use) - buy yearly at https://checkout.connections.icu/licence/9fc37e0d-5929-498d-8dcb-2328b5b35a3a or monthly at https://checkout.connections.icu/licence/a046b5de-a5de-41bf-805d-3e0708ec43c0, full terms at https://repoyeti.com/pricing.md. Checkout is handled by Connections, which is the name on the receipt. Earlier MIT grants remain in effect for earlier copies. On the computer that runs it, no account is needed. Phone access and settings sync need a Connections sign-in. Your chosen AI provider may charge for Smart Commit usage.
 
 **Does my code ever leave my computer?** Not to RepoYeti. RepoYeti runs on your machine and nothing is mirrored or uploaded to its servers. What leaves the daemon is what you ask it to send: Git traffic to your own remotes; the diff of the changes you're committing, or the conflicted text you're resolving, to the AI provider you configured, under your own key, only when you use Smart Commit or AI conflict resolution; and the daily update-check ping, which carries no code, file paths, or repo information.
 
@@ -74,7 +74,7 @@ The daemon pings Connections Studio at most once a day for an update check: a ra
 
 **What AI provider does Smart Commit use?** Bring-your-own-key. Groq is the suggested free provider; OpenAI, Claude, Gemini, OpenRouter, and DeepSeek also work.
 
-**Is RepoYeti open source?** Not by the OSI definition. It is SOURCE-AVAILABLE: every line is public and auditable, but PolyForm Noncommercial 1.0.0 restricts commercial use, which an OSI-approved license may not do. Bundled file-type icons retain their separate CC BY-SA license.
+**Is RepoYeti open source?** No. The source code is private. Downloads, guides and the changelog are at https://github.com/LunarWerxs/RepoYeti. Versions through 1.4.2 keep the license they were released under.
 
 **Is RepoYeti code-signed?** Yes, from version 1.0.1 onward. repoyeti.exe, the tray launcher lunarwerx-tray.exe and the tray PowerShell scripts are Authenticode-signed as CN=LUNARWERX LLC through Azure Trusted Signing and RFC-3161 timestamped, so Windows names the publisher rather than warning about an unknown one. Integrity is a separate guarantee that was already in place: every release publishes a SHA256SUMS.txt, and the built-in updater refuses any download whose SHA-256 does not match the checksum published beside it, refuses a release with no checksum file, and verifies the new binary reports the expected version before swapping it in.
 
