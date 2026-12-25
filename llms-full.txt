@@ -44,9 +44,9 @@ repoyeti add-root ~/code     # where your repos live
 repoyeti start --tunnel      # start it, get a QR code for your phone
 ```
 
-Remote access opens a private Cloudflare tunnel (requires `cloudflared`, installed separately) and prints a QR code. Sign-in is "Sign in with Connections" (OIDC/PKCE); cloud sign-in and settings sync are optional and off by default. Under the hood it's `simple-git` on the repos already on your disk, no custom remote, nothing to migrate. Delete RepoYeti and your repos are exactly as you left them.
+Remote access opens a private Cloudflare tunnel (requires `cloudflared`, installed separately) and prints a QR code. Sign-in is "Sign in with Connections" (OIDC/PKCE); cloud sign-in and settings sync are optional and off by default. Under the hood it's your own `git` on the repos already on your disk, no custom remote, nothing to migrate. Delete RepoYeti and your repos are exactly as you left them.
 
-Built with Bun, `bun:sqlite`, Hono, and `simple-git` on the daemon; Vue 3 + Tailwind on the PWA dashboard.
+Built with Rust and SQLite on the daemon; Vue 3 + Tailwind on the PWA dashboard.
 
 ## Pricing
 

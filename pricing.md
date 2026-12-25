@@ -37,7 +37,7 @@ Proprietary, all rights reserved by LunarWerx LLC. Earlier releases keep the lic
 
 ## Current version
 
-v1.4.2, https://github.com/LunarWerxs/RepoYeti/releases
+v1.7.0, https://github.com/LunarWerxs/RepoYeti/releases
 
 ## Links
 

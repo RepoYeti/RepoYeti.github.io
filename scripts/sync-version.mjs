@@ -39,6 +39,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE = path.join(ROOT, 'index.html');
+/** The plain-text pricing page AI agents read names the version once, as `v1.2.3, <link>`. */
+const PRICING = path.join(ROOT, 'pricing.md');
 const REPO = 'LunarWerxs/RepoYeti';
 const RELEASES = `https://api.github.com/repos/${REPO}/releases/latest`;
 
@@ -50,8 +52,11 @@ const DL_ASSETS = {
   'win-x64': 'repoyeti-windows-x64.exe',
   'win-x64-zip': 'repoyeti-windows-x64.zip',
   'win-x64-tray': 'repoyeti-windows-x64-with-tray.zip',
+  'win-x64-portable': 'repoyeti-windows-x64-portable.zip',
   'macos-arm64': 'repoyeti-macos-arm64.tar.gz',
+  'macos-x64': 'repoyeti-macos-x64.tar.gz',
   'linux-x64': 'repoyeti-linux-x64.tar.gz',
+  'linux-arm64': 'repoyeti-linux-arm64.tar.gz',
   'sha256': 'SHA256SUMS.txt',
 };
 /** The build most people take, and the one schema.org's downloadUrl names. */
@@ -154,9 +159,17 @@ function rewriteDownloads(html, version, assets) {
   return out.replace(ldRe, (_m, a, b) => `${a}${primary}${b}`);
 }
 
+function rewritePricing(text, version) {
+  const re = /^v\d+\.\d+\.\d+(?=, https)/gm;
+  if (countMatches(text, re) !== 1) throw new Error('sync-version: pricing.md does not name the version once');
+  return text.replace(re, `v${version}`);
+}
+
 const { version, assets } = await latestRelease();
 const before = fs.readFileSync(PAGE, 'utf8');
 const after = rewriteDownloads(rewriteVersion(before, version), version, assets);
+const pricingBefore = fs.readFileSync(PRICING, 'utf8');
+const pricingAfter = rewritePricing(pricingBefore, version);
 
 // NOTHING here calls process.exit(), and that is deliberate rather than stylistic.
 // Calling it from inside a top-level await tears the event loop down mid-flight, and on
@@ -164,7 +177,7 @@ const after = rewriteDownloads(rewriteVersion(before, version), version, assets)
 // report "stale" with a 1, and a happy path meant to report success with a 0, both come
 // back as a crash. Setting exitCode and letting the process end on its own gives the
 // codes this script promises.
-if (before === after) {
+if (before === after && pricingBefore === pricingAfter) {
   console.log(`site version and download links already ${version}; nothing to do`);
 } else {
   // Say what moved. A silent "updated" tells nobody whether the regexes still match what
@@ -177,6 +190,7 @@ if (before === after) {
     process.exitCode = 1;
   } else {
     fs.writeFileSync(PAGE, after);
-    console.log('index.html updated');
+    fs.writeFileSync(PRICING, pricingAfter);
+    console.log('index.html and pricing.md updated');
   }
 }

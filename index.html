@@ -398,7 +398,7 @@
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS, Linux, Windows",
           "downloadUrl": "https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe",
-        "softwareVersion": "1.4.2",
+        "softwareVersion": "1.7.0",
         "offers": [
           {
             "@type": "Offer",
@@ -849,7 +849,7 @@
     <section id="compare">
       <div class="wrap">
         <div id="just-git"><h2>It's still just git.</h2>
-        <p class="say">Under the hood it runs <span class="mono">simple-git</span> on your disk. Delete RepoYeti and nothing changed.</p></div>
+        <p class="say">Under the hood it runs your own <span class="mono">git</span> on your disk. Delete RepoYeti and nothing changed.</p></div>
         <table class="cmp">
           <tr><th>What your phone reaches</th><th>With</th><th>What that means</th></tr>
           <tr class="us"><td><svg viewBox="0 0 256 84" aria-hidden="true"><rect x="4" y="8" width="38" height="68" rx="8" fill="#101d38"/><path d="M54 44H182" stroke="#0fa958" stroke-width="3.5" stroke-linecap="round" /><path d="M17 33v18m0-9c0 6 12 2 12-7" stroke="#3ddc84" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="17" cy="33" r="4" fill="#3ddc84"/><circle cx="17" cy="51" r="4" fill="#3ddc84"/><circle cx="29" cy="34" r="4" fill="#3ddc84"/><path d="M196 76V42l24-18 24 18v34Z" fill="#5b3a2c"/><path d="M188 46l32-26 32 26-4 5-28-22-28 22Z" fill="#8db1da"/><rect x="211" y="50" width="18" height="15" fill="#ffc24d"/></svg></td><td>RepoYeti</td><td>Your phone works on the repo that is on your computer. Nothing is cloned.</td></tr>
@@ -870,13 +870,15 @@
             <div class="os-tiles" style="margin-top:8px">
               <div class="os-tile" data-tile="win">
                 <a class="os-main" data-dl="win-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.exe" download aria-label="Download RepoYeti for Windows, the single .exe"><svg width="17" height="17" fill="currentColor" aria-hidden="true"><use href="#os-win"/></svg><span class="os-n">Windows</span><span class="os-p">one .exe</span></a>
-                <span class="os-alts">also <a data-dl="win-x64-zip" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.zip" download>.zip</a> <a data-dl="win-x64-tray" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64-with-tray.zip" download>.zip with tray</a></span>
+                <span class="os-alts">also <a data-dl="win-x64-zip" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64.zip" download>.zip</a> <a data-dl="win-x64-tray" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64-with-tray.zip" download>.zip with tray</a> <a data-dl="win-x64-portable" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-windows-x64-portable.zip" download>portable</a></span>
               </div>
               <div class="os-tile" data-tile="mac">
                 <a class="os-main" data-dl="macos-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-arm64.tar.gz" download aria-label="Download RepoYeti for macOS on Apple silicon"><svg width="17" height="17" fill="currentColor" aria-hidden="true"><use href="#os-apple"/></svg><span class="os-n">macOS</span><span class="os-p">Apple silicon</span></a>
+                <span class="os-alts">also <a data-dl="macos-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-macos-x64.tar.gz" download>Intel</a></span>
               </div>
               <div class="os-tile" data-tile="linux">
                 <a class="os-main" data-dl="linux-x64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-x64.tar.gz" download aria-label="Download RepoYeti for Linux x64"><svg width="17" height="17" fill="currentColor" aria-hidden="true"><use href="#os-linux"/></svg><span class="os-n">Linux</span><span class="os-p">x64</span></a>
+                <span class="os-alts">also <a data-dl="linux-arm64" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/repoyeti-linux-arm64.tar.gz" download>ARM64</a></span>
               </div>
             </div>
           </li>
@@ -890,7 +892,7 @@
             <div class="peek"><img src="shots/step-repos.webp" width="720" height="1200" loading="lazy" alt="" /></div>
           </li>
         </ol>
-        <div class="under"><p><span class="js-app-version">v1.4.2</span> · <a data-dl="sha256" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/SHA256SUMS.txt" download>checksums</a> · <a href="https://github.com/LunarWerxs/RepoYeti/releases" target="_blank" rel="noopener">all releases</a></p><p>Built with Bun, bun:sqlite, Hono, simple-git, Vue 3 and Tailwind.</p></div>
+        <div class="under"><p><span class="js-app-version">v1.7.0</span> · <a data-dl="sha256" href="https://github.com/LunarWerxs/RepoYeti/releases/latest/download/SHA256SUMS.txt" download>checksums</a> · <a href="https://github.com/LunarWerxs/RepoYeti/releases" target="_blank" rel="noopener">all releases</a></p><p>Built with Rust, SQLite, Vue 3 and Tailwind.</p></div>
       </div>
       <svg class="drift" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#101c3e" d="M0 70 130 34 240 58 420 8 560 52 700 30 860 66 1010 20 1150 56 1290 12 1440 60V90H0Z"/></svg>
     </section>
@@ -1010,7 +1012,7 @@
         <a href="/about">About</a> <a href="/contact">Contact</a> <a href="/pricing.md">Pricing</a> <a href="/llms.txt">llms.txt</a>
         <a href="https://github.com/LunarWerxs/RepoYeti" target="_blank" rel="noopener"><svg width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#gh"/></svg>GitHub</a>
         <div class="copyright">© 2026 RepoYeti · repoyeti.com</div>
-        <div class="copyright">Last updated: <time datetime="2026-12-22">2026-12-22</time> · <span class="js-app-version">v1.4.2</span></div>
+        <div class="copyright">Last updated: <time datetime="2026-12-25">2026-12-25</time> · <span class="js-app-version">v1.7.0</span></div>
       </div>
     </div>
   </footer>
@@ -1242,8 +1244,11 @@
       "win-x64": "repoyeti-windows-x64.exe",
       "win-x64-zip": "repoyeti-windows-x64.zip",
       "win-x64-tray": "repoyeti-windows-x64-with-tray.zip",
+      "win-x64-portable": "repoyeti-windows-x64-portable.zip",
       "macos-arm64": "repoyeti-macos-arm64.tar.gz",
+      "macos-x64": "repoyeti-macos-x64.tar.gz",
       "linux-x64": "repoyeti-linux-x64.tar.gz",
+      "linux-arm64": "repoyeti-linux-arm64.tar.gz",
       "sha256": "SHA256SUMS.txt"
   }; }
   var LABEL = {
